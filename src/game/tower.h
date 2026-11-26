@@ -140,6 +140,7 @@ namespace ntower {
                 .attacks = attacks, // ok to (mem) copy since the original goes out of scope
                 .cur_target_mode = 0,
                 .effects = TinyVec<Effect, 4> {.arena = &game_arena },
+                .children = Vec<TID> {.arena = &game_arena },
                 .sprite = proto->sprite.instanciate()
             };
         }
@@ -147,6 +148,12 @@ namespace ntower {
         TargetMode get_target_mode() const { return proto->target_modes[cur_target_mode]; }
 
         void tick() {
+            for (i32 i = 0; i < effects.size; i++) {
+                if (effects[i].is_expired()) {
+                    effects.remove_swap(i);
+                    i--;
+                }
+            }
             EffectProto buff_context = EffectProto::unit();
             for (Effect const& effect : effects) {
                 buff_context += *effect.proto;

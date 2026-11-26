@@ -170,11 +170,18 @@ struct Effect {
         return Effect{
             .proto = proto,
             .expire_tick = proto->duration_ticks == U32_MAX ? U32_MAX : data::update + proto->duration_ticks,
-            .dot_activation_tick = proto->dot_cooldown_ticks == U32_MAX ? U32_MAX : data::update + proto->dot_cooldown_ticks
+            .dot_activation_tick = proto->dot_cooldown_ticks == U32_MAX ? U32_MAX : data::update + proto->dot_cooldown_ticks,
+            .soak_layers_left = proto->soak_layer_count
             // TODO upgrade to C++26 for these:
             //.expire_tick = std::saturating_add(data::update, proto->duration_ticks),
             //.dot_activation_tick = std::saturating_add(data::update, proto->dot_cooldown_ticks)
         };
+    }
+
+    // refresh the duration and layers to soak left, but leave DOT alone
+    void refresh() {
+        expire_tick = proto->duration_ticks == U32_MAX ? U32_MAX : data::update + proto->duration_ticks; // TODO upgrade to C++26
+        soak_layers_left = proto->soak_layer_count;
     }
 
     Effect pass_to_child() const {
@@ -204,7 +211,7 @@ struct Bloon {
     nmove::MoveAlongRoad movement;
     Proto* proto;
     TinyVec<Effect, 4> effects;
-    EffectProto cached_cumulative_effect;
+    EffectProto cumulative_effect_cache;
 
     static Bloon spawn(Proto* proto, npath::Path* path) {
         return Bloon {
@@ -232,7 +239,7 @@ struct Bloon {
         Bloon child = Bloon {
             .pos = pos,
             .bft = bft.get_child(proto->children.size, child_num),
-            .type = child_proto->type | (child_proto->inherit_types & type), // Note, this uses the base type, not including any that were added with effects, since effects are responsible for soaking to children
+            .type = child_proto->type | (child_proto->inherit_types & type), // Note, this uses the base type, not including any that were added with effects, since effects are responsible for soaking self to children
             .dir = dir,
             .hp = add_own_hp ? child_proto->hp + hp : child_proto->hp,
             .movement = movement,
@@ -263,17 +270,27 @@ struct Bloon {
                 i--;
             }
         }
-        calculate_cache_cumulative_effect();
+        calculate_cumulative_effect_cache();
     }
-    void calculate_cache_cumulative_effect() {
+    void calculate_cumulative_effect_cache() {
         EffectProto cum = EffectProto::unit();
         for (u32 i = 0; i < effects.size; i++) {
             cum = cum + *effects[i].proto;
         }
-        cached_cumulative_effect = cum;
+        cumulative_effect_cache = cum;
     }
     Type get_type() const {
-        return (type - cached_cumulative_effect.remove_type) | cached_cumulative_effect.add_type;
+        return (type - cumulative_effect_cache.remove_type) | cumulative_effect_cache.add_type;
+    }
+
+    void apply_effect(EffectProto* proto) {
+        for (Effect& e : effects) {
+            if (e.proto == proto) {
+                e.refresh();
+                return;
+            }
+        }
+        effects.push(Effect::spawn(proto));
     }
 };
 

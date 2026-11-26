@@ -102,7 +102,7 @@ void updateTick() {
             nproj::Projectile& proj = projs->list[hit.b];
             if (proj.pierce == 0) { continue; } // this projectile has hit a bloon it cannot pop and died
             proj.pierce -= 1;
-            i32 actual_proj_damage = proj.proto->damage; // TODO additional calculations here
+            i32 actual_proj_damage = proj.get_damage(bloon->get_type());
             if (proj.can_overkill(bloon->type)) {
                 overkillable_hits.push(hit);
             } else {
@@ -134,7 +134,7 @@ void updateTick() {
         for (; ok_i < overkillable_hits.size && overkillable_hits[ok_i].a == bloon.id; ok_i += 1) {
             u32 proj_i = overkillable_hits[ok_i].b;
             nproj::Projectile& proj = projs->list[proj_i];
-            i32 actual_proj_damage = proj.proto->damage; // TODO additional calculations here
+            i32 actual_proj_damage = proj.get_damage(bloon.get_type());
             i32 damage_dealt = 0;
             for (nbloon::Bloon& b : children) {
                 damage_dealt += min(b.hp, actual_proj_damage); // attribute the damage dealt to only this layer

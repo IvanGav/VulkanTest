@@ -95,13 +95,6 @@ struct Effect {
     auto operator<=>(Effect const&) const = default;
 };
 
-// Projectile ID
-// Bevy's "Entity" equivalent; Used to index into "Slot Map" `PList` (declared in `plist.h`)
-//struct PID {
-//    u32 i;
-//    u32 gen;
-//};
-
 struct Projectile {
     Proto* proto;
     Effect effect;
@@ -135,14 +128,12 @@ struct Projectile {
 
     // return true if able to interact with this bloon type
     bool can_hit(nbloon::Type bt) const {
-        // TODO apply buff
-        return !proto->cannot_hit_type.has_any(bt);
+        return !(proto->cannot_hit_type - effect.can_hit_and_pop_type).has_any(bt);
     }
 
     // return true if able to pop this bloon type
     bool can_pop(nbloon::Type bt) const {
-        // TODO apply buff
-        return !proto->cannot_pop_type.has_any(bt);
+        return !(proto->cannot_pop_type - effect.can_hit_and_pop_type).has_any(bt);
     }
 
     bool can_overkill(nbloon::Type bt) const {
