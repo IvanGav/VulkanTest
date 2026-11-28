@@ -48,17 +48,15 @@ bool simple_attack(ntower::Tower* tower, nproj::Effect const& buff_context, npro
 /* loading/initializing functions */
 
 void load_textures() {
-    textures.monke = engine::loadTexture("asset/monke.png");
-    textures.monke2 = engine::loadTexture("asset/monke2.png");
-    textures.kyaru = engine::loadTexture("asset/kyaru.png");
-    textures.triangle = engine::loadTexture("asset/triangle.png");
-    textures.projectile = engine::loadTexture("asset/projectile.png");
+    textures.monke = engine::loadTexture("asset/tower/monke.png");
+    textures.monke2 = engine::loadTexture("asset/tower/monke2.png");
+    textures.projectile = engine::loadTexture("asset/projectile/projectile.png");
     textures.ground = engine::loadTexture("asset/ground.png");
-    textures.moab = engine::loadTexture("asset/moab.png");
-    textures.bfb = engine::loadTexture("asset/bfb.png");
-    textures.zomg = engine::loadTexture("asset/zomg.png");
-    textures.ddt = engine::loadTexture("asset/ddt.png");
-    textures.bad = engine::loadTexture("asset/bad.png");
+    textures.moab = engine::loadTexture("asset/blimp/moab.png");
+    textures.bfb = engine::loadTexture("asset/blimp/bfb.png");
+    textures.zomg = engine::loadTexture("asset/blimp/zomg.png");
+    textures.ddt = engine::loadTexture("asset/blimp/ddt.png");
+    textures.bad = engine::loadTexture("asset/blimp/bad.png");
 
     textures.red = engine::loadTexture("asset/bloon/red.png");
     textures.blue = engine::loadTexture("asset/bloon/blue.png");
@@ -72,11 +70,14 @@ void load_textures() {
     textures.rainbow = engine::loadTexture("asset/bloon/rainbow.png");
     textures.urple = engine::loadTexture("asset/bloon/urple.png");
     textures.ceramic = engine::loadTexture("asset/bloon/ceramic.png");
+
+    textures.effect.bloon_glue = engine::loadTexture("asset/bloon/bloon_glue.png");
+    textures.effect.blimp_glue = engine::loadTexture("asset/blimp/moab_glue.png");
 }
 
 void load_meshes() {
-    meshes.monke = engine::loadMeshObj("asset/monke.obj");
-    meshes.moab = engine::loadMeshObj("asset/moab.obj");
+    meshes.monke = engine::loadMeshObj("asset/tower/monke.obj");
+    meshes.moab = engine::loadMeshObj("asset/blimp/moab.obj");
     meshes.quad = engine::makeQuadMesh();
 }
 

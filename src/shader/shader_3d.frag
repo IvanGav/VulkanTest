@@ -12,7 +12,8 @@ struct UniformData {
 
 struct InstanceData {
     mat4 model;
-    uint texture;
+    uint texturesNum;
+    uint textures[7];
 };
 
 layout(buffer_reference, std430, buffer_reference_align = 16) buffer UniformBuffer {
@@ -33,7 +34,7 @@ layout(binding = 0) uniform sampler2D textures[];
 layout(location = 0) in vec3 inPosition;
 layout(location = 1) in vec2 inUV;
 layout(location = 2) in vec3 inNormal;
-layout(location = 3) flat in uint textureIndex;
+layout(location = 3) flat in uint inInstanceIndex;
 
 layout(location = 0) out vec4 outColor;
 
@@ -47,7 +48,11 @@ const float shininess = 16.0;
 const float screenGamma = 2.2;
 
 void main() {
-    vec4 textureColor = texture(textures[textureIndex], inUV);
+    vec4 textureColor = vec4(0.0f);
+    for(uint i = 0; i < pc.i.i[inInstanceIndex].texturesNum; i++) {
+        vec4 mixColor = texture(textures[pc.i.i[inInstanceIndex].textures[i]], inUV);
+        textureColor = mix(textureColor, vec4(mixColor.rgb, 1.0f), mixColor.a);
+    }
     if(textureColor.a < 0.5) { discard; }
     vec3 normal = normalize(inNormal);
     // vec3 lightDir = lightPos - inPosition; // point light

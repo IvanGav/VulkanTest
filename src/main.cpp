@@ -247,7 +247,7 @@ void frameTick(Cam const& c) {
     Vec<P<engine::MeshRef, u32>> meshList{ .arena = &frame_arena }; // limitation: towers, bloons and other may not use the same meshes efficiently; which is fine, really
 
     // the ground
-    instanceData.push({ .model = glm::rotate(glm::scale(glm::translate(glm::mat4(1.0f), glm::vec3(0.0f, 0.0f, -2.0f)), glm::vec3(20.0f, 20.0f, 1.0f)), glm::radians(270.0f), glm::vec3(0.0f, 1.0f, 0.0f)), .texture = textures.ground });
+    instanceData.push({ .model = glm::rotate(glm::scale(glm::translate(glm::mat4(1.0f), glm::vec3(0.0f, 0.0f, -2.0f)), glm::vec3(20.0f, 20.0f, 1.0f)), glm::radians(270.0f), glm::vec3(0.0f, 1.0f, 0.0f)), .textures = {.num = 1, .list = { textures.ground }} });
     meshList.push({ meshes.quad, 1 });
 
     // sort bloons
@@ -258,7 +258,10 @@ void frameTick(Cam const& c) {
             instanceDataBB.push({
                 .position = glm::vec3(b.pos.x, b.pos.y, 0.0f),
                 .size = 1.5f * b.proto->sprite.scale,
-                .texture = b.proto->sprite.texture,
+                .textures = {
+                    .num = 2,
+                    .list = { b.proto->sprite.texture, textures.effect.bloon_glue },
+                }
             });
         } else {
             if (meshList.size == 0 || b.proto->sprite.mesh != meshList.back().a) {
@@ -267,7 +270,10 @@ void frameTick(Cam const& c) {
             meshList.back().b += 1;
             instanceData.push({
                 .model = getStaticModelMatrix(b.proto->sprite, b.pos.x, b.pos.y, b.dir, c),
-                .texture = b.proto->sprite.texture,
+                .textures = {
+                    .num = 2,
+                    .list = { b.proto->sprite.texture, textures.effect.blimp_glue },
+                }
             });
         }
     }
@@ -278,7 +284,10 @@ void frameTick(Cam const& c) {
         meshList.back().b += 1;
         instanceData.push({
             .model = getAnimationModelMatrix(tower.sprite, tower.pos.x, tower.pos.y, tower.dir),
-            .texture = tower.sprite.texture
+            .textures = {
+                .num = 1,
+                .list = { tower.sprite.texture },
+            }
         });
     }
     // preview tower
@@ -289,7 +298,10 @@ void frameTick(Cam const& c) {
         sprite.state = visual::AnimationState::Idle;
         instanceData.push({
             .model = getAnimationModelMatrix(sprite, mouseWorldPos.x, mouseWorldPos.y, c.yaw + glm::radians(180.0f)),
-            .texture = sprite.texture
+            .textures = {
+                .num = 1,
+                .list = { sprite.texture },
+            }
         });
     }
     
@@ -298,7 +310,10 @@ void frameTick(Cam const& c) {
         instanceDataBB.push({
             .position = glm::vec3(proj.pos.x, proj.pos.y, 0.0f),
             .size = 1.0f,
-            .texture = proj.proto->sprite.texture,
+            .textures = {
+                .num = 1,
+                .list = { proj.proto->sprite.texture },
+            }
         });
     }
 

@@ -19,7 +19,8 @@ struct UniformData {
 struct InstanceData {
     vec3 pos;
     float size;
-    uint texture;
+    uint texturesNum;
+    uint textures[7];
 };
 
 layout(buffer_reference, std430, buffer_reference_align = 16) buffer UniformBuffer {
@@ -40,7 +41,7 @@ layout(location = 1) in vec2 inUV;
 layout(location = 2) in vec3 inNormal;
 
 layout(location = 0) out vec2 outUV;
-layout(location = 1) flat out uint textureIndex;
+layout(location = 1) flat out uint outInstanceIndex;
 
 vec3 quad[6] = {
     vec3(-0.5, -0.5, 0.0), // 2
@@ -64,7 +65,7 @@ void main() {
 
     gl_Position = pc.u.u.proj * pc.u.u.view * vec4(worldPosition, 1.0);
     outUV = off.xy + 0.5;
-    textureIndex = pc.i.i[gl_InstanceIndex].texture;
+    outInstanceIndex = gl_InstanceIndex;
 }
 
 

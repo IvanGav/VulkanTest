@@ -10,8 +10,6 @@ npath::Path path;
 struct {
     engine::TextureRef monke;
     engine::TextureRef monke2;
-    engine::TextureRef kyaru;
-    engine::TextureRef triangle;
     engine::TextureRef projectile;
     engine::TextureRef ground;
     engine::TextureRef moab;
@@ -32,6 +30,11 @@ struct {
     engine::TextureRef rainbow;
     engine::TextureRef urple;
     engine::TextureRef ceramic;
+
+    struct {
+        engine::TextureRef bloon_glue;
+        engine::TextureRef blimp_glue;
+    } effect;
 } textures;
 
 struct {

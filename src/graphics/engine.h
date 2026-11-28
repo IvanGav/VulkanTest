@@ -100,17 +100,20 @@ struct alignas(16) ShaderUniformData {
     bool isOrtho;
 };
 
+struct TexList {
+    u32 num;
+    TextureRef list[7];
+};
+
 struct alignas(16) ShaderInstanceData {
     glm::mat4 model;
-    TextureRef texture;
-    u32 pad0[3];
+    TexList textures;
 };
 
 struct alignas(16) ShaderInstanceDataBB {
     glm::vec3 position;
     f32 size;
-    TextureRef texture;
-    u32 pad0[2];
+    TexList textures;
 };
 
 /* data */

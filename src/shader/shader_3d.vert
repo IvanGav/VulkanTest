@@ -11,7 +11,8 @@ struct UniformData {
 
 struct InstanceData {
     mat4 model;
-    uint texture;
+    uint texturesNum;
+    uint textures[7];
 };
 
 layout(buffer_reference, std430, buffer_reference_align = 16) buffer UniformBuffer {
@@ -34,7 +35,7 @@ layout(location = 2) in vec3 inNormal;
 layout(location = 0) out vec3 outPosition;
 layout(location = 1) out vec2 outUV;
 layout(location = 2) out vec3 outNormal;
-layout(location = 3) flat out uint textureIndex;
+layout(location = 3) flat out uint outInstanceIndex;
 
 void main() {
     mat4 modelMat = pc.i.i[gl_InstanceIndex].model;
@@ -43,5 +44,5 @@ void main() {
     outPosition = worldPosition.xyz;
     outUV = inUV;
     outNormal = (modelMat * vec4(inNormal, 0.0)).xyz;
-    textureIndex = pc.i.i[gl_InstanceIndex].texture;
+    outInstanceIndex = gl_InstanceIndex;
 }

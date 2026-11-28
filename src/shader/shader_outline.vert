@@ -11,7 +11,8 @@ struct UniformData {
 
 struct InstanceData {
     mat4 model;
-    uint texture;
+    uint texturesNum;
+    uint textures[7];
 };
 
 layout(buffer_reference, std430, buffer_reference_align = 16) buffer UniformBuffer {
