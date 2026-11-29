@@ -104,7 +104,10 @@ enum class FlagsBit {
 // For now, there isn't a way to replace "weaker" effect with "stronger" (ie 300glue with 400glue) TODO
 struct EffectProto {
     const char* name;
-    u32 id;
+    // TODO for now just `id` is used instead of the `sprite_id`
+    u32 id; // only one effect with same id can be applied at a time
+    u32 priority; // when bloon has effect with same id, less priority = discard, same priority = refresh, more priority = replace
+    u32 sprite_id;
 
     u32 duration_ticks;
     u32 soak_layer_count;

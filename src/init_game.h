@@ -153,6 +153,15 @@ void init_projectile_protos() {
         .apply_effect = nbloon::EffectProto { .name = "glue", .id = 0, .duration_ticks = 300, .soak_layer_count = 7, .speed_mult = 0.25, .add_type = BTYPE_GLUE}, // apply the glue effect on hit
         .sprite = {.mesh = meshes.quad, .texture = textures.glue_projectile },
         });
+    proj_protos.push(nproj::Proto{
+        .damage = 0,
+        .pierce = 5,
+        .move = nmove::Move{.type = nmove::Type::MoveSimple, .move_simple = nmove::MoveSimple{.speed = 0.4 } },
+        .hitbox = hitbox::HB::make_circle(0.25),
+        .lifetime_ticks = 100,
+        .apply_effect = nbloon::EffectProto {.name = "damage_glue", .id = 0, .duration_ticks = 300, .soak_layer_count = 7, .speed_mult = 0.5, .add_type = BTYPE_GLUE, .dot_damage = 1, .dot_cooldown_ticks = 30 }, // the id=0 being same as above is fine, it's used for sprites, not for comparisons
+        .sprite = {.mesh = meshes.quad, .texture = textures.glue_projectile },
+        });
 }
 
 void init_bloon_protos() {
@@ -369,6 +378,7 @@ void init_tower_protos() {
     nproj::Proto* projop1 = &proj_protos[3];
     nproj::Proto* projop2dmg = &proj_protos[4];
     nproj::Proto* projglue = &proj_protos[5];
+    nproj::Proto* projdamageglue = &proj_protos[6];
     tower_protos.push(ntower::Proto{
         .attacks = make_global_slice<ntower::Attack>(
             ntower::Attack{
@@ -451,8 +461,21 @@ void init_tower_protos() {
             }
         ),
         .target_modes = standard_target_modes,
-        .sprite = {.mesh = meshes.monke, .texture = textures.monke2, .state = visual::AnimationState::Spawn, .animation_duration_ref = 0, .animation_transition_ref = 0 },
+        .sprite = {.mesh = meshes.monke, .texture = textures.monke, .state = visual::AnimationState::Spawn, .animation_duration_ref = 0, .animation_transition_ref = 0 },
         .tower_name = "Glue"
+    });
+    tower_protos.push(ntower::Proto{
+        .attacks = make_global_slice<ntower::Attack>(
+            ntower::Attack{
+                .attack = new std::function([proj_proto = projdamageglue](ntower::Tower* tower, nproj::Effect const& buff_context) {
+                    return simple_attack<5.0f>(tower, buff_context, proj_proto);
+                }),
+                .cooldown_ticks = 50
+            }
+        ),
+        .target_modes = standard_target_modes,
+        .sprite = {.mesh = meshes.monke, .texture = textures.monke2, .state = visual::AnimationState::Spawn, .animation_duration_ref = 0, .animation_transition_ref = 0 },
+        .tower_name = "Corrosive Glue"
     });
 }
 
