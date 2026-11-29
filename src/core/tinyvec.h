@@ -301,6 +301,23 @@ struct TinyVec {
         }
     }
 
+    T const* begin() const {
+        if (capacity <= N) {
+            return tiny_data;
+        }
+        else {
+            return data;
+        }
+    }
+    T const* end() const {
+        if (capacity <= N) {
+            return tiny_data + size;
+        }
+        else {
+            return data + size;
+        }
+    }
+
     bool operator==(const TinyVec<T,N>& other) const {
         if(size != other.size) return false;
         if(capacity <= N) {

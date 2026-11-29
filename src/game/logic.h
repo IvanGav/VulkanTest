@@ -11,7 +11,9 @@ struct {
     engine::TextureRef monke;
     engine::TextureRef monke2;
     engine::TextureRef projectile;
+    engine::TextureRef glue_projectile;
     engine::TextureRef ground;
+
     engine::TextureRef moab;
     engine::TextureRef bfb;
     engine::TextureRef zomg;
@@ -68,9 +70,12 @@ void detectHits(u32 from, u32 to, Vec<P<BID,u32>>* hits) {
 u32 compute_thread_count = 6;
 
 void updateTick() {
-    for (nbloon::Bloon& bloon : bloons->list) bloon.move();
-    for (nproj::Projectile& proj : projs->list) proj.move();
-    for (ntower::Tower& tower : towers->list) tower.tick();
+    for (nbloon::Bloon& bloon : bloons->list) {
+        bloon.effect_update();
+        bloon.move();
+    }
+    for (nproj::Projectile& proj : projs->list) { proj.move(); }
+    for (ntower::Tower& tower : towers->list) { tower.tick(); }
     for (nbloon::Bloon const& bloon : bloons->list) {
         if (bloon.is_exited()) {
             // TODO additional logic on bloon exited
@@ -106,6 +111,9 @@ void updateTick() {
             if (proj.pierce == 0) { continue; } // this projectile has hit a bloon it cannot pop and died
             proj.pierce -= 1;
             i32 actual_proj_damage = proj.get_damage(bloon->get_type());
+            if (!proj.proto->apply_effect.is_anonymous()) {
+                bloon->apply_effect(&proj.proto->apply_effect, proj.parent_tower);
+            }
             if (proj.can_overkill(bloon->type)) {
                 overkillable_hits.push(hit);
             } else {

@@ -59,19 +59,19 @@ namespace nmove {
 
 // A movement component that lets an entity to move along the road
 struct MoveAlongRoad {
-    Vec2 waypoint; // move to this position (not required to be on the road)
+    glm::vec2 waypoint; // move to this position (not required to be on the road)
     u32 target_node; // when reaching the waypoint, increment by 1
     f32 road_pos; // position along the road, mostly for "first" and "last" targeting; may be negative
     f32 speed;
     npath::Path* path;
 
-    void move(Vec2& pos_mut, f32& dir_mut) {
-        this->move_helper(speed, pos_mut, dir_mut);
+    void move(glm::vec2& pos_mut, f32& dir_mut, f32 speed_mult) {
+        this->move_helper(speed * speed_mult, pos_mut, dir_mut);
     }
 
     // TODO change directions on turn
     // Technically recursive, but will not recurse more than once unless big speed or small path node dist
-    void move_helper(f32 step, Vec2& pos_mut, f32& dir_mut) {
+    void move_helper(f32 step, glm::vec2& pos_mut, f32& dir_mut) {
         f32 dx = waypoint.x - pos_mut.x;
         f32 dy = waypoint.y - pos_mut.y;
         f32 total_dist = std::hypot(dx, dy);
@@ -100,14 +100,14 @@ struct MoveAlongRoad {
         }
     }
 
-    bool is_exited() const { return waypoint == Vec2 { .x = F32_INF, .y = F32_INF }; }
+    bool is_exited() const { return waypoint == glm::vec2 { F32_INF, F32_INF }; }
 };
 
 // A movement component that lets an entity to rapidly move to a specified location and stay stationary after that
 struct MoveWaypoint {
-    Vec2 waypoint;
+    glm::vec2 waypoint;
     
-    void move(Vec2& pos_mut, f32& dir_mut) {
+    void move(glm::vec2& pos_mut, f32& dir_mut) {
         if(pos_mut == waypoint) { return; }
         f32 dx = waypoint.x - pos_mut.x;
         f32 dy = waypoint.y - pos_mut.y;
@@ -123,7 +123,7 @@ struct MoveSimple {
     u32 bounce; // number of bounces left
     bool collide; // if true, collide with obstacles higher than self
 
-    void move(Vec2& pos_mut, f32& dir_mut) {
+    void move(glm::vec2& pos_mut, f32& dir_mut) {
         pos_mut.x += speed * cos(dir_mut);
         pos_mut.y += speed * sin(dir_mut);
     }
@@ -152,9 +152,9 @@ struct Move {
         };
     }
 
-    void move(Vec2& pos_mut, f32& dir_mut) {
+    void move(glm::vec2& pos_mut, f32& dir_mut) {
         switch(type) {
-            case Type::MoveAlongRoad: move_road.move(pos_mut, dir_mut); break;
+            case Type::MoveAlongRoad: move_road.move(pos_mut, dir_mut, 1.0f); break;
             case Type::MoveSimple: move_simple.move(pos_mut, dir_mut); break;
             case Type::MoveWaypoint: move_waypoint.move(pos_mut, dir_mut); break;
         }

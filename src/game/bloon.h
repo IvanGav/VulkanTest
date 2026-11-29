@@ -19,27 +19,17 @@ struct Type {
     bool has_any(Type other) const { return (val & other.val) != (TypeU)(0); }
     auto operator<=>(Type const&) const = default;
 };
-}
 
-// TODO do something about this
-const nbloon::Type BTYPE_BLIMP = { 1 << 0 };
-const nbloon::Type BTYPE_CAMO = { 1 << 1 };
-const nbloon::Type BTYPE_LEAD = { 1 << 2 };
-const nbloon::Type BTYPE_CERAMIC = { 1 << 3 };
-const nbloon::Type BTYPE_FROZEN = { 1 << 4 };
-
-const nbloon::Type BTYPE_BLACK = { 1 << 5 };
-const nbloon::Type BTYPE_WHITE = { 1 << 6 };
-const nbloon::Type BTYPE_PURPLE = { 1 << 7 };
-const nbloon::Type BTYPE_FORTIFIED = { 1 << 8 };
-
-const nbloon::Type PTYPE_SHARP = BTYPE_LEAD | BTYPE_FROZEN;
-
-namespace nbloon {
+// The core types that game absolutely requires
+const Type BTYPE_BLIMP = { 1 << 0 };
+const Type BTYPE_BOSS = { 2 << 0 };
 
 const f32 STEPS_CHILD_MOVE = 0.5f;
 
 struct Proto {
+    const char* name;
+    u32 tier; // numerical tier assigned to this bloon
+
     i32 hp;
     Type type;
     f32 speed;
@@ -47,9 +37,9 @@ struct Proto {
     hitbox::HB hitbox;
     f32 max_hitbox_dist; // distance to farthest point on a hitbox; basically defines the AABB of this hitbox
     bool speed_status_immune; // TODO probably replace with "f32 speed_status_mult" or something, because BFBs also get slowed down less... i think
-    visual::Static sprite;
-    const char* name;
     Type inherit_types; // types to be gained only if parent has them
+
+    visual::Static sprite;
 };
 
 // Bloon Family Tree
@@ -60,6 +50,7 @@ struct BFT {
     u32 family;
     u8 layer;
 
+    // Not thread safe
     static BFT spawn() {
         family_count++;
         return BFT { .tree = 0, .family = family_count, .layer = 0 };
@@ -161,17 +152,19 @@ struct EffectProto {
 };
 
 struct Effect {
-    EffectProto* proto;
+    EffectProto const* proto;
     u32 expire_tick;
     u32 dot_activation_tick; // update on which dot should apply and reset this field
     u32 soak_layers_left;
+    TID applicant;
 
-    static Effect spawn(EffectProto* proto) {
+    static Effect spawn(EffectProto const* proto, TID applicant) {
         return Effect{
             .proto = proto,
             .expire_tick = proto->duration_ticks == U32_MAX ? U32_MAX : data::update + proto->duration_ticks,
             .dot_activation_tick = proto->dot_cooldown_ticks == U32_MAX ? U32_MAX : data::update + proto->dot_cooldown_ticks,
-            .soak_layers_left = proto->soak_layer_count
+            .soak_layers_left = proto->soak_layer_count,
+            .applicant = applicant,
             // TODO upgrade to C++26 for these:
             //.expire_tick = std::saturating_add(data::update, proto->duration_ticks),
             //.dot_activation_tick = std::saturating_add(data::update, proto->dot_cooldown_ticks)
@@ -202,7 +195,7 @@ struct Effect {
 
 // represents a Bloon entity
 struct Bloon {
-    Vec2 pos;
+    glm::vec2 pos;
     BID id;
     BFT bft;
     Type type; // type can sometimes change dynamically
@@ -210,7 +203,7 @@ struct Bloon {
     i32 hp; // current hp
     nmove::MoveAlongRoad movement;
     Proto* proto;
-    TinyVec<Effect, 4> effects;
+    TinyVec<Effect, 6> effects;
     EffectProto cumulative_effect_cache;
 
     static Bloon spawn(Proto* proto, npath::Path* path) {
@@ -218,7 +211,7 @@ struct Bloon {
             .pos = path->nodes[0],
             .bft = BFT::spawn(),
             .type = proto->type,
-            .dir = (path->nodes[1] - path->nodes[0]).dir(),
+            .dir = blm::dir(path->nodes[1] - path->nodes[0]),
             .hp = (i32) proto->hp,
             .movement = nmove::MoveAlongRoad { .waypoint = path->nodes[1], .target_node = 1, .road_pos = 0.0, .speed = proto->speed, .path = path },
             .proto = proto,
@@ -230,7 +223,7 @@ struct Bloon {
     Bloon get_child(u32 child_num, bool add_own_hp = false) const {
         assert(child_num < proto->children.size);
         Proto* child_proto = proto->children[child_num];
-        TinyVec<Effect, 4> child_effects = { .arena = &round_arena };
+        TinyVec<Effect, 6> child_effects = { .arena = &round_arena };
         for (u32 i = 0; i < effects.size; i++) {
             if (effects[i].can_pass_to_child(get_type(), child_proto->type)) { // Note, uses the base child type without any effects applied; should not matter at all, but would be recursive problem otherwise
                 child_effects.push(effects[i].pass_to_child());
@@ -251,7 +244,7 @@ struct Bloon {
     }
 
     u32 num_children() const { return proto->children.size; }
-    void move() { movement.move(pos, dir); }
+    void move() { movement.move(pos, dir, cumulative_effect_cache.speed_mult); }
     bool is_exited() const { return movement.is_exited(); }
     bool is_dead() const { return hp <= 0; }
     // assuming `this` has been spawned at the place of its parent, and it's a `child_num`, regress the bloon along the track accordingly
@@ -283,15 +276,43 @@ struct Bloon {
         return (type - cumulative_effect_cache.remove_type) | cumulative_effect_cache.add_type;
     }
 
-    void apply_effect(EffectProto* proto) {
+    void apply_effect(EffectProto const* proto, TID applicant) {
+        if (proto->is_unit()) { warn("appending a unit effect"); return; }
+        if (proto->is_anonymous()) { warn("appending an anonymous effect"); return; }
         for (Effect& e : effects) {
             if (e.proto == proto) {
                 e.refresh();
                 return;
             }
         }
-        effects.push(Effect::spawn(proto));
+        effects.push(Effect::spawn(proto, applicant));
+    }
+
+    engine::TexList get_textures() const {
+        engine::TexList textures = { .num = 1, .list = { this->proto->sprite.texture } };
+        for (u32 i = 0; i < effects.size; i++) {
+            textures.list[textures.num] = this->proto->sprite.tex_for_effect_id(effects[i].proto->id);
+            textures.num += 1;
+            if (textures.num == engine::TexList::max_textures()) { break; }
+        }
+        return textures;
     }
 };
 
 };
+
+using nbloon::BTYPE_BLIMP;
+using nbloon::BTYPE_BOSS;
+const nbloon::Type BTYPE_CAMO = { 1 << 2 };
+const nbloon::Type BTYPE_LEAD = { 1 << 3 };
+const nbloon::Type BTYPE_CERAMIC = { 1 << 4 };
+const nbloon::Type BTYPE_FROZEN = { 1 << 5 };
+
+const nbloon::Type BTYPE_BLACK = { 1 << 6 };
+const nbloon::Type BTYPE_WHITE = { 1 << 7 };
+const nbloon::Type BTYPE_PURPLE = { 1 << 8 };
+const nbloon::Type BTYPE_FORTIFIED = { 1 << 9 };
+
+const nbloon::Type BTYPE_GLUE = { 1 << 10 };
+
+const nbloon::Type PTYPE_SHARP = BTYPE_LEAD | BTYPE_FROZEN;

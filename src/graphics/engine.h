@@ -103,6 +103,7 @@ struct alignas(16) ShaderUniformData {
 struct TexList {
     u32 num;
     TextureRef list[7];
+    static u32 max_textures() { return 7; }
 };
 
 struct alignas(16) ShaderInstanceData {
@@ -222,7 +223,7 @@ ImageRef loadImage(const char* path) {
     stbi_uc* pixels = stbi_load(path, &texWidth, &texHeight, &texChannels, STBI_rgb_alpha);
 
     if (stbi_failure_reason()) {
-        err("stbi", stbi_failure_reason());
+        err("stbi", stbi_failure_reason(), path);
     }
 
     VkDeviceSize imageSize = (u64)texWidth * (u64)texHeight * 4; // 4 bytes per pixel in VK_FORMAT_R8G8B8A8_SRGB

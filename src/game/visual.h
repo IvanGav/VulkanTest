@@ -23,8 +23,13 @@ namespace visual {
 		engine::MeshRef mesh;
 		engine::TextureRef texture;
 		f32 scale;
+		Slice<engine::TextureRef> effect_textures;
 
 		bool is_billboard() const { return mesh.size < 7; } // TODO this is a stupid implementation, fix later when I actually have stuff
+		// given a **bloon** effect id, return the overlay texture for it
+		engine::TextureRef tex_for_effect_id(u32 id) {
+			return effect_textures[id];
+		}
 	};
 	struct Animated {
 		engine::MeshRef mesh;

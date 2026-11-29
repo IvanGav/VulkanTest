@@ -104,11 +104,11 @@ glm::vec2 raycast(f32 screenX, f32 screenY, Cam const& cam, f32 zIntercept) {
 }
 
 TID findClosestMonkey(glm::vec2 worldPos) {
-    Vec2 myPos = { worldPos.x, worldPos.y };
+    glm::vec2 myPos = { worldPos.x, worldPos.y };
     TID closest = {};
     f32 closestDistSq = F32_INF;
     for (ntower::Tower const& t : *towers) {
-        f32 lenSq = (myPos - t.pos).len_sq();
+        f32 lenSq = blm::len_sq(myPos - t.pos);
         if (lenSq < closestDistSq) {
             closestDistSq = lenSq;
             closest = t.id;
@@ -118,7 +118,7 @@ TID findClosestMonkey(glm::vec2 worldPos) {
 }
 
 f32 distToMonkey(TID monkey, glm::vec2 worldPos) {
-    return (towers->find(monkey)->pos - Vec2{ worldPos.x, worldPos.y }).len();
+    return blm::len(towers->find(monkey)->pos - glm::vec2{ worldPos.x, worldPos.y });
 }
 
 bool mouseCaptured = false;
@@ -177,13 +177,6 @@ void handleKeyboardInput(Cam& c) {
             ui::placementMonkeySelectedIndex = ui::placementMonkeySelectedIndex == i ? U32_MAX : i;
         }
     }
-    //constexpr u32 keysBloonNum = 5;
-    //u32 keysBloon[keysBloonNum] = { GLFW_KEY_1, GLFW_KEY_2, GLFW_KEY_3, GLFW_KEY_4, GLFW_KEY_5 };
-    //for (u32 i = 0; i < keysBloonNum; i++) {
-    //    if (input::keyPressed(keysBloon[i])) {
-    //        bloons->add(nbloon::Bloon::spawn(&bloon_protos[i], &path));
-    //    }
-    //}
     if (input::keyPressed(GLFW_KEY_L)) {
         for (u32 i = 0; i < 25; i++) {
             nbloon::Bloon b = nbloon::Bloon::spawn(&bloon_protos.back(), &path);
@@ -258,10 +251,11 @@ void frameTick(Cam const& c) {
             instanceDataBB.push({
                 .position = glm::vec3(b.pos.x, b.pos.y, 0.0f),
                 .size = 1.5f * b.proto->sprite.scale,
-                .textures = {
-                    .num = 2,
-                    .list = { b.proto->sprite.texture, textures.effect.bloon_glue },
-                }
+                .textures = b.get_textures(),
+                //.textures = {
+                //    .num = 2,
+                //    .list = { b.proto->sprite.texture, textures.effect.bloon_glue },
+                //}
             });
         } else {
             if (meshList.size == 0 || b.proto->sprite.mesh != meshList.back().a) {
@@ -270,10 +264,11 @@ void frameTick(Cam const& c) {
             meshList.back().b += 1;
             instanceData.push({
                 .model = getStaticModelMatrix(b.proto->sprite, b.pos.x, b.pos.y, b.dir, c),
-                .textures = {
-                    .num = 2,
-                    .list = { b.proto->sprite.texture, textures.effect.blimp_glue },
-                }
+                .textures = b.get_textures(),
+                //.textures = {
+                //    .num = 2,
+                //    .list = { b.proto->sprite.texture, textures.effect.blimp_glue },
+                //}
             });
         }
     }

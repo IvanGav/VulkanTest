@@ -34,6 +34,37 @@ struct DamageBonus {
     auto operator<=>(DamageBonus const&) const = default;
 };
 
+struct Effect {
+    u32 damage;
+    u32 pierce;
+    nbloon::Type can_hit_and_pop_type;
+    // for now can't modify movement/speed
+    // can never modify hitbox; MERMONKEY MIDDLE PATH: EXISTS
+    // for now can't modify lifetime
+    // for now can't modify flags
+    DamageBonus damage_bonus_add;
+
+    // Get effect that, when added (operator+) to another EffectProto, does not change it
+    static Effect unit() {
+        return Effect{
+            .damage = 0,
+            .pierce = 0,
+            .can_hit_and_pop_type = {},
+            .damage_bonus_add = {.bonus = {.arena = &round_arena} },
+        };
+    }
+
+    Effect& operator+=(Effect const& other) {
+        damage += other.damage;
+        pierce += other.pierce;
+        can_hit_and_pop_type = can_hit_and_pop_type | other.can_hit_and_pop_type;
+        damage_bonus_add += other.damage_bonus_add;
+        return *this;
+    }
+
+    auto operator<=>(Effect const&) const = default;
+};
+
 typedef u8 Flags;
 
 enum class FlagsBit {
@@ -62,37 +93,9 @@ struct Proto {
     nbloon::EffectProto apply_effect;
 
     visual::Static sprite;
-};
 
-struct Effect {
-    u32 damage;
-    u32 pierce;
-    nbloon::Type can_hit_and_pop_type;
-    // for now can't modify movement/speed
-    // can never modify hitbox; MERMONKEY MIDDLE PATH: EXISTS
-    // for now can't modify lifetime
-    // for now can't modify flags
-    DamageBonus damage_bonus_add;
-
-    // Get effect that, when added (operator+) to another EffectProto, does not change it
-    static Effect unit() {
-        return Effect{
-            .damage = 0,
-            .pierce = 0,
-            .can_hit_and_pop_type = {},
-            .damage_bonus_add = { .bonus = { .arena = &round_arena} },
-        };
-    }
-
-    Effect& operator+=(Effect const& other) {
-        damage += other.damage;
-        pierce += other.pierce;
-        can_hit_and_pop_type = can_hit_and_pop_type | other.can_hit_and_pop_type;
-        damage_bonus_add += other.damage_bonus_add;
-        return *this;
-    }
-
-    auto operator<=>(Effect const&) const = default;
+    bool can_hit(nbloon::Type bt, Effect const& effect = Effect::unit()) const { return !(cannot_hit_type - effect.can_hit_and_pop_type).has_any(bt); }
+    bool can_pop(nbloon::Type bt, Effect const& effect = Effect::unit()) const { return !(cannot_pop_type - effect.can_hit_and_pop_type).has_any(bt); }
 };
 
 struct Projectile {
@@ -105,10 +108,10 @@ struct Projectile {
     TID parent_tower;
 
     // these are what actually defines the projectile on the map;
-    Vec2 pos;
+    glm::vec2 pos;
     f32 dir;
 
-    static Projectile spawn(Proto* proto, Effect effect, Vec2 pos, f32 dir, TID tower_id) {
+    static Projectile spawn(Proto* proto, Effect effect, glm::vec2 pos, f32 dir, TID tower_id) {
         return nproj::Projectile{
             .proto = proto,
             .effect = effect,

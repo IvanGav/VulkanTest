@@ -102,14 +102,31 @@ void renderBloonSpawnWindow(bool* show) {
     ImGui::End();
 }
 
+void renderBloonInfoWindow(bool* show) {
+    assert(*show == true);
+    std::string info = "World:\n";
+    for (nbloon::Bloon const& b : bloons->list) {
+        info = info + b.proto->name + " (" + std::to_string(b.id.i) + '/' + std::to_string(b.id.gen) + "):" + '\n';
+        info = info + "  hp: " + std::to_string(b.hp) + '\n';
+        for (nbloon::Effect const& e : b.effects) {
+            info = info + "  " + e.proto->name + ": " + std::to_string((i32)e.expire_tick - (i32)data::update) + '\n';
+        }
+    }
+    ImGui::Begin("Bloons info", show);
+    ImGui::Text(info.c_str());
+    ImGui::End();
+}
+
 bool showDemoWindow = false;
 bool showBloonSpawnWindow = false;
+bool showBloonInfoWindow = false;
 void createUI() {
     ImGui_ImplVulkan_NewFrame();
     ImGui_ImplGlfw_NewFrame();
     ImGui::NewFrame();
     if (showDemoWindow) { ImGui::ShowDemoWindow(&showDemoWindow); }
     if (showBloonSpawnWindow) { renderBloonSpawnWindow(&showBloonSpawnWindow); }
+    if (showBloonInfoWindow) { renderBloonInfoWindow(&showBloonInfoWindow); }
     if (selectedMonkey != TID{}) { renderMonkeyWindow(); }
     // main ui window
     {
@@ -118,6 +135,7 @@ void createUI() {
         ImGui::Text("Bloons");
         ImGui::Checkbox("Demo Window", &showDemoWindow);
         ImGui::Checkbox("Spawn Bloons Window", &showBloonSpawnWindow);
+        ImGui::Checkbox("Bloon Info Window", &showBloonInfoWindow);
 
         ImGui::Text("FPS: %.1f (%.3f ms/frame)", data::fps, 1000.0f / data::fps);
         ImGui::Text("UPS: %.1f (%.3f ms/update)", data::ups, 1000.0f / data::ups);

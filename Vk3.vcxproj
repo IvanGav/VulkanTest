@@ -155,6 +155,7 @@
     <ClCompile Include="src\main.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="src\blm.h" />
     <ClInclude Include="src\core\bitset.h" />
     <ClInclude Include="src\core\hash.h" />
     <ClInclude Include="src\core\mem.h" />

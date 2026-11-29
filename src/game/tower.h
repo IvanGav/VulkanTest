@@ -109,7 +109,7 @@ namespace ntower {
     struct Tower {
         // tower identity and state
         Proto* proto;
-        Vec2 pos;
+        glm::vec2 pos;
         f32 dir;
         Vec<Attack> attacks;
         u32 cur_target_mode;
@@ -128,7 +128,7 @@ namespace ntower {
         bool camo_priority; // hardcoded, regretably
         visual::Animated sprite;
 
-        static Tower spawn(Proto* proto, Vec2 pos, f32 dir) {
+        static Tower spawn(Proto* proto, glm::vec2 pos, f32 dir) {
             Vec<Attack> attacks{ .arena = &game_arena };
             for (Attack& attack_proto : proto->attacks) {
                 attacks.push(attack_proto.instantiate());
