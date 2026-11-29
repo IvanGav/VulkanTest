@@ -150,7 +150,7 @@ void init_projectile_protos() {
         .move = nmove::Move{.type = nmove::Type::MoveSimple, .move_simple = nmove::MoveSimple{.speed = 0.4 } },
         .hitbox = hitbox::HB::make_circle(0.25),
         .lifetime_ticks = 100,
-        .apply_effect = nbloon::EffectProto { .name = "glue", .id = 0, .duration_ticks = 100000, .soak_layer_count = 7, .speed_mult = 0.25, .add_type = BTYPE_GLUE}, // apply the glue effect on hit
+        .apply_effect = nbloon::EffectProto { .name = "glue", .id = 0, .duration_ticks = 300, .soak_layer_count = 7, .speed_mult = 0.25, .add_type = BTYPE_GLUE}, // apply the glue effect on hit
         .sprite = {.mesh = meshes.quad, .texture = textures.glue_projectile },
         });
 }
