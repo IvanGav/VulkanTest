@@ -85,7 +85,7 @@ void updateTick() {
     u32 reserveSize = max(max(projs->list.size, bloons->list.size), 1024u);
     Vec<Vec<P<BID, u32>>*> hits = Vec<Vec<P<BID, u32>>*>{ .arena = &frame_arena }; hits.resize(compute_thread_count);
     std::vector<std::thread> threads; threads.reserve(compute_thread_count);
-    u32 bloonsPerThread = max(bloons->list.size / compute_thread_count, 1u);
+    u32 bloonsPerThread = bloons->list.size / compute_thread_count + 1; // +1 for off-by-one when `bloons->list.size % compute_thread_count > 0`, but I don't want to put modulo in because reasons
     for (u32 i = 0; i < compute_thread_count; i++) {
         hits[i] = frame_arena.push(Vec<P<BID, u32>>{.arena = &frame_arena});
         hits[i]->reserve(reserveSize); // reserve some (large) arbitrary amount to begin with
