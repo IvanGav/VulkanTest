@@ -164,6 +164,7 @@ namespace ntower {
             }
             sprite.do_auto_transition();
         }
+        auto operator<=>(const Tower&) const = default;
     };
 
 }

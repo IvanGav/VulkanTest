@@ -203,3 +203,6 @@ void remove_tower(TID id) {
     }
     towers->del(id);
 }
+
+// TODO I need a system that will let me to queue up damage on bloons
+// It should not process the hits, but instead, make them easily available to the "update" system to process them

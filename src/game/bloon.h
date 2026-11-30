@@ -315,6 +315,8 @@ struct Bloon {
         }
         return textures;
     }
+
+    auto operator<=>(const Bloon&) const = default;
 };
 
 };

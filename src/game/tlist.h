@@ -24,6 +24,7 @@ struct TList {
 	ntower::Tower* find(TID id) {
 		TID slot = slots[id.i];
 		if (slot.gen != id.gen) return nullptr; // the requested item does not exist
+		if (slot.i >= list.size) return nullptr;
 		return &list[slot.i];
 	}
 	// Add a new item and return its assigned ID

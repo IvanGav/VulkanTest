@@ -194,6 +194,7 @@
     <ClInclude Include="src\imgui\imstb_textedit.h" />
     <ClInclude Include="src\imgui\imstb_truetype.h" />
     <ClInclude Include="src\init_game.h" />
+    <ClInclude Include="src\perftest.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include=".gitignore" />

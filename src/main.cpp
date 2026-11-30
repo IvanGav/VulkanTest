@@ -7,6 +7,7 @@
 #include "game/logic.h"
 
 #include "init_game.h"
+#include "perftest.h"
 
 // angles in radians
 struct Cam {
@@ -178,11 +179,7 @@ void handleKeyboardInput(Cam& c) {
         }
     }
     if (input::keyPressed(GLFW_KEY_L)) {
-        for (u32 i = 0; i < 25; i++) {
-            nbloon::Bloon b = nbloon::Bloon::spawn(&bloon_protos.back(), &path);
-            b.move_child(i * 4);
-            bloons->add(b);
-        }
+        perftest::setup_world(0);
     }
     // unfocus
     if (input::keyPressed(GLFW_KEY_ESCAPE)) {
@@ -329,6 +326,12 @@ void frameTick(Cam const& c) {
     engine::endDraw();
 }
 
+void listen_perftest() {
+    if (input::keyPressed(GLFW_KEY_KP_0)) {
+        perftest::run(0);
+    }
+}
+
 int main() {
     initTestPrototypes();
 	engine::init();
@@ -348,6 +351,7 @@ int main() {
             updateTick();
             data::updateTick();
         }
+        listen_perftest();
     }
 	engine::cleanup();
 }

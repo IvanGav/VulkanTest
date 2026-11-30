@@ -16,6 +16,10 @@ struct HitLedger {
     Vec<HitChunk> pool;
     u32 free_list;
 
+    static HitLedger create() {
+        return { .pool = {}, .free_list = U32_MAX };
+    }
+
     u32 allocate_chunk() {
         if(free_list == U32_MAX) {
             pool.push(HitChunk{});
@@ -61,6 +65,11 @@ struct HitLedger {
             i = chunk.next_chunk_i;
         }
         return false;
+    }
+
+    void clear() {
+        free_list = U32_MAX;
+        pool.clear();
     }
 };
 
@@ -133,7 +142,9 @@ struct PList {
     HitLedger hits;
     Vec<nproj::Projectile> list;
 
-    static PList create() { return PList{ .hits = HitLedger{.pool = {}, .free_list = U32_MAX }, .list = Vec<nproj::Projectile>::with_capacity(&global_arena, 10000) }; }
+    static PList create() { return PList{ .hits = HitLedger::create(), .list = Vec<nproj::Projectile>::with_capacity(&global_arena, 10000) }; }
+
+    void clear() { hits.clear(); list.clear(); }
 
     void add(nproj::Projectile p) {
         p.hit_bloons_i = U32_MAX;
