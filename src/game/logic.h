@@ -36,6 +36,8 @@ struct {
     struct {
         engine::TextureRef bloon_glue;
         engine::TextureRef blimp_glue;
+        engine::TextureRef bloon_corrosive_glue;
+        engine::TextureRef blimp_corrosive_glue;
     } effect;
 } textures;
 
@@ -154,7 +156,7 @@ void updateTick() {
             for (u32 i = 0; i < children.size;) {
                 if (children[i].is_dead()) {
                     for (u32 j = 0; j < children[i].num_children(); j++) {
-                        children.push(children[i].get_child(j, true));
+                        children.push(children[i].get_child(j));
                         nbloon::Bloon const& child_ref = children.back();
                         damage_dealt += child_ref.proto->hp - max(child_ref.hp, 0);
                     }

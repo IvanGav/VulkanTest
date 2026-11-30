@@ -36,7 +36,7 @@ typedef GID<ntower::Tower> TID;
 constexpr f32 range_btd_to_world(f32 btd_range) {
     return btd_range / 4; // TODO arbitrary
 }
-constexpr f32 btd_to_world(f32 btd_dist) {
+constexpr f32 bloon_speed_btd_to_world(f32 btd_dist) {
     return btd_dist / 500; // TODO arbitrary
 }
 

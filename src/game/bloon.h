@@ -6,10 +6,17 @@
 #include "global.h"
 #include "visual.h"
 
+// Types:
+// Note: Types are what allows you to do additional damage, targeting, etc based on; any consequential effect should have an associated type
+// Blimp, Boss (2) - absolutely required
+// Lead, Camo, Ceramic, White, Black, Purple (6) - normal types
+// Regrow, Fortified (2) - hard coded "effect" types - cannot be replicated with true effects - setting these on spawn will automatically set other important variables (regrow info, hp)
+// Glue (top, middle, bottom), Freeze, Stun (3-5)
+
 namespace nbloon {
 // bitmask for lead/purple/white/black/etc
 struct Type {
-    typedef u16 TypeU;
+    typedef u32 TypeU;
     TypeU val;
 
     Type operator|(Type other) const { return Type{ .val = (TypeU)(this->val | other.val) }; }
@@ -23,6 +30,8 @@ struct Type {
 // The core types that game absolutely requires
 const Type BTYPE_BLIMP = { 1 << 0 };
 const Type BTYPE_BOSS = { 2 << 0 };
+//const Type BTYPE_REGROW = { 3 << 0 };
+//const Type BTYPE_FORTIFIED = { 4 << 0 };
 
 const f32 STEPS_CHILD_MOVE = 0.5f;
 
@@ -99,19 +108,8 @@ enum class FlagsBit {
     Unused128 = 1 << 7
 };
 
-// When effect with same `id` is applied, it simply replaces the previous instance of this effect `id`
-// For now, don't allow same effect stacking
-// For now, there isn't a way to replace "weaker" effect with "stronger" (ie 300glue with 400glue) TODO
-struct EffectProto {
-    const char* name;
-    // TODO for now just `id` is used instead of the `sprite_id`
-    u32 id; // only one effect with same id can be applied at a time
-    u32 priority; // when bloon has effect with same id, less priority = discard, same priority = refresh, more priority = replace
-    u32 sprite_id;
-
-    u32 duration_ticks;
-    u32 soak_layer_count;
-
+// The effect part that is "summable". You can total up the bonus speed, types, damage increases, etc
+struct EffectStatProto {
     f32 speed_mult;
     Type add_type;
     Type remove_type;
@@ -119,15 +117,9 @@ struct EffectProto {
     i32 flat_damage_increase;
     Flags flags;
 
-    // Damage Over Time
-    i32 dot_damage;
-    u32 dot_cooldown_ticks;
-
-    // TODO on bloon death callback?
-
     // Get effect that, when added (operator+) to another EffectProto, does not change it
-    static EffectProto unit() {
-        return EffectProto{
+    static EffectStatProto unit() {
+        return EffectStatProto{
             .speed_mult = 1.0f,
             .add_type = {},
             .remove_type = {},
@@ -136,13 +128,8 @@ struct EffectProto {
             .flags = 0
         };
     }
-    bool is_anonymous() const { return name == nullptr; }
-    bool is_unit() const { return *this == EffectProto::unit(); }
-
-    // combine effect fields/modifiers that can be combined (ie speed, type, money, damage)
-    // erase any other fields/modifiers (ie name, id, duration and DOT)
-    EffectProto operator+(EffectProto const& other) const {
-        return EffectProto{
+    EffectStatProto operator+(EffectStatProto const& other) const {
+        return EffectStatProto{
             .speed_mult = speed_mult * other.speed_mult,
             .add_type = add_type | other.add_type,
             .remove_type = remove_type | other.remove_type,
@@ -151,7 +138,31 @@ struct EffectProto {
             .flags = Flags(flags | other.flags)
         };
     }
-    auto operator<=>(EffectProto const&) const = default;
+    bool is_unit() const { return *this == EffectStatProto::unit(); }
+    auto operator<=>(EffectStatProto const&) const = default;
+};
+
+// When effect with same `id` is applied, it simply replaces the previous instance of this effect `id`
+// For now, don't allow same effect stacking
+// For now, there isn't a way to replace "weaker" effect with "stronger" (ie 300glue with 400glue) TODO
+struct EffectProto {
+    const char* name;
+    u32 id; // only one effect with same id can be applied at a time
+    u32 priority; // when bloon has effect with same id, less priority = discard, same priority = refresh, more priority = replace
+    u32 sprite_id;
+
+    u32 duration_ticks;
+    u32 soak_layer_count;
+
+    EffectStatProto stat;
+
+    // Damage Over Time
+    i32 dot_damage;
+    u32 dot_cooldown_ticks;
+
+    // TODO on bloon death callback?
+
+    bool is_anonymous() const { return name == nullptr; }
 };
 
 struct Effect {
@@ -175,9 +186,10 @@ struct Effect {
     }
 
     // refresh the duration and layers to soak left, but leave DOT alone
-    void refresh() {
+    void refresh(TID applicant = TID{}) {
         expire_tick = proto->duration_ticks == U32_MAX ? U32_MAX : data::update + proto->duration_ticks; // TODO upgrade to C++26
         soak_layers_left = proto->soak_layer_count;
+        if (applicant != TID{}) { this->applicant = applicant; }
     }
 
     Effect pass_to_child() const {
@@ -187,8 +199,8 @@ struct Effect {
         return e; // TODO optionally refresh the DOT
     }
     bool can_pass_to_child(Type self_type, Type child_type) const {
-        if ((proto->flags & Flags(FlagsBit::CannotSoakFromBlimp)) != Flags(0) && self_type.has_any(BTYPE_BLIMP)) { return false; }
-        if ((proto->flags & Flags(FlagsBit::CannotSoakToBlimp)) != Flags(0) && child_type.has_any(BTYPE_BLIMP)) { return false; }
+        if ((proto->stat.flags & Flags(FlagsBit::CannotSoakFromBlimp)) != Flags(0) && self_type.has_any(BTYPE_BLIMP)) { return false; }
+        if ((proto->stat.flags & Flags(FlagsBit::CannotSoakToBlimp)) != Flags(0) && child_type.has_any(BTYPE_BLIMP)) { return false; }
         return soak_layers_left > 0;
     }
     bool is_expired() const { return data::update >= expire_tick; }
@@ -207,7 +219,7 @@ struct Bloon {
     nmove::MoveAlongRoad movement;
     Proto* proto;
     TinyVec<Effect, 6> effects;
-    EffectProto cumulative_effect_cache;
+    EffectStatProto cumulative_stat_effect_cache;
 
     static Bloon spawn(Proto* proto, npath::Path* path) {
         return Bloon {
@@ -223,7 +235,7 @@ struct Bloon {
     }
 
     // `child_num` is 0-indexed
-    Bloon get_child(u32 child_num, bool add_own_hp = false) const {
+    Bloon get_child(u32 child_num, bool add_own_hp = true) const {
         assert(child_num < proto->children.size);
         Proto* child_proto = proto->children[child_num];
         TinyVec<Effect, 6> child_effects = { .arena = &round_arena };
@@ -247,7 +259,7 @@ struct Bloon {
     }
 
     u32 num_children() const { return proto->children.size; }
-    void move() { movement.move(pos, dir, cumulative_effect_cache.speed_mult); }
+    void move() { movement.move(pos, dir, cumulative_stat_effect_cache.speed_mult); }
     bool is_exited() const { return movement.is_exited(); }
     bool is_dead() const { return hp <= 0; }
     // assuming `this` has been spawned at the place of its parent, and it's a `child_num`, regress the bloon along the track accordingly
@@ -258,7 +270,9 @@ struct Bloon {
     void effect_update() {
         for (i32 i = 0; i < effects.size; i++) {
             if (effects[i].is_dot_ready()) {
-                hp = max(0, hp - effects[i].proto->dot_damage); // TODO for now, DOT may not overkill any bloons
+                u32 damage_dealt = min(hp, effects[i].proto->dot_damage); // TODO this does not overkill
+                //towers->find(effects[i].applicant)->pop_count += damage_dealt; // TODO towers is undefined...
+                hp -= damage_dealt;
                 effects[i].refresh_dot();
             }
             if (effects[i].is_expired()) {
@@ -269,22 +283,23 @@ struct Bloon {
         calculate_cumulative_effect_cache();
     }
     void calculate_cumulative_effect_cache() {
-        EffectProto cum = EffectProto::unit();
+        EffectStatProto cum = EffectStatProto::unit();
         for (u32 i = 0; i < effects.size; i++) {
-            cum = cum + *effects[i].proto;
+            cum = cum + effects[i].proto->stat;
         }
-        cumulative_effect_cache = cum;
+        cumulative_stat_effect_cache = cum;
     }
     Type get_type() const {
-        return (type - cumulative_effect_cache.remove_type) | cumulative_effect_cache.add_type;
+        return (type - cumulative_stat_effect_cache.remove_type) | cumulative_stat_effect_cache.add_type;
     }
 
     void apply_effect(EffectProto const* proto, TID applicant) {
-        if (proto->is_unit()) { warn("appending a unit effect"); return; }
-        if (proto->is_anonymous()) { warn("appending an anonymous effect"); return; }
+        assert(!proto->stat.is_unit());
+        assert(!proto->is_anonymous());
         for (Effect& e : effects) {
-            if (e.proto == proto) {
-                e.refresh();
+            if (e.proto->id == proto->id) {
+                if (e.proto->priority == proto->priority) { e.refresh(applicant); }
+                else if (e.proto->priority < proto->priority) { e = Effect::spawn(proto, applicant); }
                 return;
             }
         }
@@ -294,7 +309,7 @@ struct Bloon {
     engine::TexList get_textures() const {
         engine::TexList textures = { .num = 1, .list = { this->proto->sprite.texture } };
         for (u32 i = 0; i < effects.size; i++) {
-            textures.list[textures.num] = this->proto->sprite.tex_for_effect_id(effects[i].proto->id);
+            textures.list[textures.num] = this->proto->sprite.tex_for_effect_id(effects[i].proto->sprite_id);
             textures.num += 1;
             if (textures.num == engine::TexList::max_textures()) { break; }
         }
