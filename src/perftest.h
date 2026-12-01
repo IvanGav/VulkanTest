@@ -39,7 +39,7 @@ namespace perftest {
 		default: err("invalid world setup setting (for perftest): ", setting);
 		}
 	}
-	void run(u32 setting) {
+	void run(u32 setting, bool pbloon, bool pproj, bool ptower) {
 		reset_world();
 		setup_world(setting);
 		std::vector<f64> frame_time_ms; frame_time_ms.reserve(1024);
@@ -63,30 +63,46 @@ namespace perftest {
 			time_sum += t;
 			time_high = max(time_high, t);
 			time_low = min(time_low, t);
-			if (i < (sim_frames / 100)) { time_sum1p += t; }
+			if ((frame_time_ms.size() - i) < (sim_frames / 100)) { time_sum1p += t; }
 		}
 		f64 time_mean = time_sum / sim_frames;
 		f64 time_mean1p = time_sum1p / (sim_frames / 100);
 		
 		// check end state
-		std::cout << "State:" << std::endl;
-		std::cout << "Bloons:" << std::endl;
-		for (nbloon::Bloon const& b : bloons->list) {
-			std::cout << b.proto->name << " (g" << b.id.gen << "i" << b.id.i << "); pos = (" << b.pos.x << ", " << b.pos.y << "); hp = " << b.hp << "; effect# = " << b.effects.size << std::endl;
+		if (pbloon) {
+			std::cout << "Bloons:" << std::endl;
+			for (nbloon::Bloon const& b : bloons->list) {
+				std::cout << b.proto->name << " (g" << b.id.gen << "i" << b.id.i << "); pos = (" << b.pos.x << ", " << b.pos.y << "); hp = " << b.hp << "; effect# = " << b.effects.size << std::endl;
+			}
 		}
-		std::cout << "Projectiles:" << std::endl;
-		for (nproj::Projectile const& p : projs->list) {
-			std::cout << (u64)p.proto << "; pos = (" << p.pos.x << ", " << p.pos.y << "); pierce = " << p.pierce << "; lifetime = " << p.lifetime_ticks << std::endl;
+		if (pproj) {
+			std::cout << "Projectiles:" << std::endl;
+			for (nproj::Projectile const& p : projs->list) {
+				std::cout << (u64)p.proto << "; pos = (" << p.pos.x << ", " << p.pos.y << "); pierce = " << p.pierce << "; lifetime = " << p.lifetime_ticks << std::endl;
+			}
 		}
-		std::cout << "Towers:" << std::endl;
-		for (ntower::Tower const& t : towers->list) {
-			std::cout << t.proto->tower_name << " (g" << t.id.gen << "i" << t.id.i << "); pos = (" << t.pos.x << ", " << t.pos.y << "); pops = " << t.pop_count << "; bonus money = " << t.bonus_money_count << std::endl;
+		if (ptower) {
+			std::cout << "Towers:" << std::endl;
+			for (ntower::Tower const& t : towers->list) {
+				std::cout << t.proto->tower_name << " (g" << t.id.gen << "i" << t.id.i << "); pos = (" << t.pos.x << ", " << t.pos.y << "); pops = " << t.pop_count << "; bonus money = " << t.bonus_money_count << std::endl;
+			}
 		}
 		std::cout << "Timing:" << std::endl;
-		std::cout << "Frames: " << sim_frames << std::endl;
-		std::cout << "Mean:   " << time_mean << std::endl;
-		std::cout << "High:   " << time_high << std::endl;
-		std::cout << "Low:    " << time_low << std::endl;
-		std::cout << "1% high mean: " << time_mean1p << std::endl;
+		std::cout << "Updates: " << sim_frames << std::endl;
+		std::cout << "Mean:   " << time_mean << " ms/update" << std::endl;
+		std::cout << "Low:    " << time_low << " ms/update" << std::endl;
+		std::cout << "High:   " << time_high << " ms/update" << std::endl;
+		std::cout << "1% high mean: " << time_mean1p << " ms/update" << std::endl;
 	}
 }
+
+/*
+Records (release):
+v1 (this commit):
+Setting 0:
+Update: 1060
+Mean:   ~3.5 ms/update
+Low:    ~2.4 ms/update
+High:   ~8.5-10.0 ms/update
+1% high mean: ~7.5 ms/update
+*/

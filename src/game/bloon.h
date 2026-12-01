@@ -109,7 +109,7 @@ enum class FlagsBit {
 };
 
 // The effect part that is "summable". You can total up the bonus speed, types, damage increases, etc
-struct EffectStatProto {
+struct EffectStat {
     f32 speed_mult;
     Type add_type;
     Type remove_type;
@@ -118,8 +118,8 @@ struct EffectStatProto {
     Flags flags;
 
     // Get effect that, when added (operator+) to another EffectProto, does not change it
-    static EffectStatProto unit() {
-        return EffectStatProto{
+    static EffectStat unit() {
+        return EffectStat{
             .speed_mult = 1.0f,
             .add_type = {},
             .remove_type = {},
@@ -128,8 +128,8 @@ struct EffectStatProto {
             .flags = 0
         };
     }
-    EffectStatProto operator+(EffectStatProto const& other) const {
-        return EffectStatProto{
+    EffectStat operator+(EffectStat const& other) const {
+        return EffectStat{
             .speed_mult = speed_mult * other.speed_mult,
             .add_type = add_type | other.add_type,
             .remove_type = remove_type | other.remove_type,
@@ -138,13 +138,12 @@ struct EffectStatProto {
             .flags = Flags(flags | other.flags)
         };
     }
-    bool is_unit() const { return *this == EffectStatProto::unit(); }
-    auto operator<=>(EffectStatProto const&) const = default;
+    bool is_unit() const { return *this == EffectStat::unit(); }
+    auto operator<=>(EffectStat const&) const = default;
 };
 
 // When effect with same `id` is applied, it simply replaces the previous instance of this effect `id`
 // For now, don't allow same effect stacking
-// For now, there isn't a way to replace "weaker" effect with "stronger" (ie 300glue with 400glue) TODO
 struct EffectProto {
     const char* name;
     u32 id; // only one effect with same id can be applied at a time
@@ -154,7 +153,7 @@ struct EffectProto {
     u32 duration_ticks;
     u32 soak_layer_count;
 
-    EffectStatProto stat;
+    EffectStat stat;
 
     // Damage Over Time
     i32 dot_damage;
@@ -219,7 +218,7 @@ struct Bloon {
     nmove::MoveAlongRoad movement;
     Proto* proto;
     TinyVec<Effect, 6> effects;
-    EffectStatProto cumulative_stat_effect_cache;
+    EffectStat cumulative_stat_effect_cache;
 
     static Bloon spawn(Proto* proto, npath::Path* path) {
         return Bloon {
@@ -283,7 +282,7 @@ struct Bloon {
         calculate_cumulative_effect_cache();
     }
     void calculate_cumulative_effect_cache() {
-        EffectStatProto cum = EffectStatProto::unit();
+        EffectStat cum = EffectStat::unit();
         for (u32 i = 0; i < effects.size; i++) {
             cum = cum + effects[i].proto->stat;
         }

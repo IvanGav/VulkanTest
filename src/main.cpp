@@ -328,7 +328,7 @@ void frameTick(Cam const& c) {
 
 void listen_perftest() {
     if (input::keyPressed(GLFW_KEY_KP_0)) {
-        perftest::run(0);
+        perftest::run(0, true, false, true);
     }
 }
 
