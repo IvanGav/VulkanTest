@@ -53,7 +53,7 @@ namespace perftest {
 			data::update += 1;
 		}
 		std::sort(frame_time_ms.begin(), frame_time_ms.end());
-		u32 sim_frames = frame_time_ms.size();
+		u32 sim_frames = u32(frame_time_ms.size());
 		f64 time_sum = 0.0;
 		f64 time_high = 0.0;
 		f64 time_low = F64_INF;

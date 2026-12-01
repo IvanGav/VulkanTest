@@ -105,16 +105,16 @@ void init_projectile_protos() {
         .damage = 1,
         .pierce = 3,
         .cannot_pop_type = PTYPE_SHARP,
-        .move = nmove::Move{ .type = nmove::Type::MoveSimple, .move_simple = nmove::MoveSimple{ .speed = 0.35 } },
-        .hitbox = hitbox::HB::make_circle(0.5),
+        .move = nmove::Move{ .type = nmove::Type::MoveSimple, .move_simple = nmove::MoveSimple{ .speed = 0.35f } },
+        .hitbox = hitbox::HB::make_circle(0.5f),
         .lifetime_ticks = 100,
         .sprite = { .mesh = meshes.quad, .texture = textures.projectile }
         });
     proj_protos.push(nproj::Proto{
         .damage = 3,
         .pierce = 1,
-        .move = nmove::Move{ .type = nmove::Type::MoveSimple, .move_simple = nmove::MoveSimple{ .speed = 0.15 } },
-        .hitbox = hitbox::HB::make_circle(0.5),
+        .move = nmove::Move{ .type = nmove::Type::MoveSimple, .move_simple = nmove::MoveSimple{ .speed = 0.15f } },
+        .hitbox = hitbox::HB::make_circle(0.5f),
         .lifetime_ticks = 500,
         .sprite = { .mesh = meshes.quad, .texture = textures.projectile }
         });
@@ -122,8 +122,8 @@ void init_projectile_protos() {
         .damage = 2,
         .pierce = 2,
         .cannot_pop_type = PTYPE_SHARP,
-        .move = nmove::Move{ .type = nmove::Type::MoveSimple, .move_simple = nmove::MoveSimple{ .speed = 0.5 } },
-        .hitbox = hitbox::HB::make_circle(0.5),
+        .move = nmove::Move{ .type = nmove::Type::MoveSimple, .move_simple = nmove::MoveSimple{ .speed = 0.5f } },
+        .hitbox = hitbox::HB::make_circle(0.5f),
         .lifetime_ticks = 100,
         .sprite = {.mesh = meshes.quad, .texture = textures.projectile }
         });
@@ -131,16 +131,16 @@ void init_projectile_protos() {
         .damage = 1,
         .pierce = 32,
         //.cannot_pop_type = PTYPE_SHARP,
-        .move = nmove::Move{ .type = nmove::Type::MoveSimple, .move_simple = nmove::MoveSimple{ .speed = 1.5 } },
-        .hitbox = hitbox::HB::make_circle(0.5),
+        .move = nmove::Move{ .type = nmove::Type::MoveSimple, .move_simple = nmove::MoveSimple{ .speed = 1.5f } },
+        .hitbox = hitbox::HB::make_circle(0.5f),
         .lifetime_ticks = 50,
         .sprite = {.mesh = meshes.quad, .texture = textures.projectile }
         });
     proj_protos.push(nproj::Proto{
         .damage = 24899,
         .pierce = 64,
-        .move = nmove::Move{ .type = nmove::Type::MoveSimple, .move_simple = nmove::MoveSimple{ .speed = 3.0 } },
-        .hitbox = hitbox::HB::make_circle(1.0),
+        .move = nmove::Move{ .type = nmove::Type::MoveSimple, .move_simple = nmove::MoveSimple{ .speed = 3.0f } },
+        .hitbox = hitbox::HB::make_circle(1.0f),
         .lifetime_ticks = 50,
         .flags = nproj::Flags(nproj::FlagsBit::OverkillBlimp),
         .sprite = {.mesh = meshes.quad, .texture = textures.projectile }
@@ -149,19 +149,19 @@ void init_projectile_protos() {
         .damage = 0,
         .pierce = 5,
         //.cannot_hit_type = BTYPE_GLUE, // don't attack already glued bloons
-        .move = nmove::Move{.type = nmove::Type::MoveSimple, .move_simple = nmove::MoveSimple{.speed = 0.4 } },
-        .hitbox = hitbox::HB::make_circle(0.25),
+        .move = nmove::Move{.type = nmove::Type::MoveSimple, .move_simple = nmove::MoveSimple{.speed = 0.4f } },
+        .hitbox = hitbox::HB::make_circle(0.25f),
         .lifetime_ticks = 100,
-        .apply_effect = nbloon::EffectProto {.name = "glue", .id = 0, .priority = 0, .sprite_id = 0, .duration_ticks = 300, .soak_layer_count = 7, .stat = {.speed_mult = 0.25, .add_type = BTYPE_GLUE } },
+        .apply_effect = nbloon::EffectProto {.name = "glue", .id = 0, .priority = 0, .sprite_id = 0, .duration_ticks = 300, .soak_layer_count = 7, .stat = {.speed_mult = 0.25f, .add_type = BTYPE_GLUE } },
         .sprite = {.mesh = meshes.quad, .texture = textures.glue_projectile },
         });
     proj_protos.push(nproj::Proto{
         .damage = 0,
         .pierce = 5,
-        .move = nmove::Move{.type = nmove::Type::MoveSimple, .move_simple = nmove::MoveSimple{.speed = 0.4 } },
-        .hitbox = hitbox::HB::make_circle(0.25),
+        .move = nmove::Move{.type = nmove::Type::MoveSimple, .move_simple = nmove::MoveSimple{.speed = 0.4f } },
+        .hitbox = hitbox::HB::make_circle(0.25f),
         .lifetime_ticks = 100,
-        .apply_effect = nbloon::EffectProto {.name = "damage_glue", .id = 0, .priority = 1, .sprite_id = 1, .duration_ticks = 300, .soak_layer_count = 7, .stat = {.speed_mult = 0.5, .add_type = BTYPE_GLUE }, .dot_damage = 2, .dot_cooldown_ticks = 30 },
+        .apply_effect = nbloon::EffectProto {.name = "damage_glue", .id = 0, .priority = 1, .sprite_id = 1, .duration_ticks = 300, .soak_layer_count = 7, .stat = {.speed_mult = 0.5f, .add_type = BTYPE_GLUE }, .dot_damage = 2, .dot_cooldown_ticks = 30 },
         .sprite = {.mesh = meshes.quad, .texture = textures.glue_projectile },
         });
 }
@@ -175,8 +175,8 @@ void init_bloon_protos() {
         .type = 0,
         .speed = bloon_speed_btd_to_world(25.0f),
         .children = {},
-        .hitbox = hitbox::HB::make_circle(0.5),
-        .max_hitbox_dist = 0.5,
+        .hitbox = hitbox::HB::make_circle(0.5f),
+        .max_hitbox_dist = 0.5f,
         .sprite = {.mesh = meshes.quad, .texture = textures.red, .scale = 1.0f, .effect_textures = bloon_effect_textures },
         });
     nbloon::Proto* red = &bloon_protos.back();
@@ -187,8 +187,8 @@ void init_bloon_protos() {
         .type = 0,
         .speed = bloon_speed_btd_to_world(35.0f),
         .children = make_global_slice<nbloon::Proto*>(red),
-        .hitbox = hitbox::HB::make_circle(0.5),
-        .max_hitbox_dist = 0.5,
+        .hitbox = hitbox::HB::make_circle(0.5f),
+        .max_hitbox_dist = 0.5f,
         .sprite = {.mesh = meshes.quad, .texture = textures.blue, .scale = 1.0f, .effect_textures = bloon_effect_textures },
         });
     nbloon::Proto* blue = &bloon_protos.back();
@@ -199,8 +199,8 @@ void init_bloon_protos() {
         .type = 0,
         .speed = bloon_speed_btd_to_world(45.0f),
         .children = make_global_slice<nbloon::Proto*>(blue),
-        .hitbox = hitbox::HB::make_circle(0.5),
-        .max_hitbox_dist = 0.5,
+        .hitbox = hitbox::HB::make_circle(0.5f),
+        .max_hitbox_dist = 0.5f,
         .sprite = {.mesh = meshes.quad, .texture = textures.green, .scale = 1.0f, .effect_textures = bloon_effect_textures },
         });
     nbloon::Proto* green = &bloon_protos.back();
@@ -211,8 +211,8 @@ void init_bloon_protos() {
         .type = 0,
         .speed = bloon_speed_btd_to_world(80.0f),
         .children = make_global_slice<nbloon::Proto*>(green),
-        .hitbox = hitbox::HB::make_circle(0.5),
-        .max_hitbox_dist = 0.5,
+        .hitbox = hitbox::HB::make_circle(0.5f),
+        .max_hitbox_dist = 0.5f,
         .sprite = {.mesh = meshes.quad, .texture = textures.yellow, .scale = 1.0f, .effect_textures = bloon_effect_textures },
         });
     nbloon::Proto* yellow = &bloon_protos.back();
@@ -223,8 +223,8 @@ void init_bloon_protos() {
         .type = 0,
         .speed = bloon_speed_btd_to_world(87.5f),
         .children = make_global_slice<nbloon::Proto*>(yellow),
-        .hitbox = hitbox::HB::make_circle(0.5),
-        .max_hitbox_dist = 0.5,
+        .hitbox = hitbox::HB::make_circle(0.5f),
+        .max_hitbox_dist = 0.5f,
         .sprite = {.mesh = meshes.quad, .texture = textures.pink, .scale = 1.0f, .effect_textures = bloon_effect_textures },
         });
     nbloon::Proto* pink = &bloon_protos.back();
@@ -235,8 +235,8 @@ void init_bloon_protos() {
         .type = BTYPE_BLACK,
         .speed = bloon_speed_btd_to_world(45.0f),
         .children = make_global_slice<nbloon::Proto*>(pink, pink),
-        .hitbox = hitbox::HB::make_circle(0.5),
-        .max_hitbox_dist = 0.5,
+        .hitbox = hitbox::HB::make_circle(0.5f),
+        .max_hitbox_dist = 0.5f,
         .sprite = {.mesh = meshes.quad, .texture = textures.black, .scale = 0.75f, .effect_textures = bloon_effect_textures },
         });
     nbloon::Proto* black = &bloon_protos.back();
@@ -247,8 +247,8 @@ void init_bloon_protos() {
         .type = BTYPE_WHITE,
         .speed = bloon_speed_btd_to_world(50.0f),
         .children = make_global_slice<nbloon::Proto*>(pink, pink),
-        .hitbox = hitbox::HB::make_circle(0.5),
-        .max_hitbox_dist = 0.5,
+        .hitbox = hitbox::HB::make_circle(0.5f),
+        .max_hitbox_dist = 0.5f,
         .sprite = {.mesh = meshes.quad, .texture = textures.white, .scale = 0.75f, .effect_textures = bloon_effect_textures },
         });
     nbloon::Proto* white = &bloon_protos.back();
@@ -259,8 +259,8 @@ void init_bloon_protos() {
         .type = BTYPE_PURPLE,
         .speed = bloon_speed_btd_to_world(75.0f),
         .children = make_global_slice<nbloon::Proto*>(pink, pink),
-        .hitbox = hitbox::HB::make_circle(0.5),
-        .max_hitbox_dist = 0.5,
+        .hitbox = hitbox::HB::make_circle(0.5f),
+        .max_hitbox_dist = 0.5f,
         .sprite = {.mesh = meshes.quad, .texture = textures.urple, .scale = 1.0f, .effect_textures = bloon_effect_textures },
         });
 
@@ -270,8 +270,8 @@ void init_bloon_protos() {
         .type = BTYPE_BLACK | BTYPE_WHITE,
         .speed = bloon_speed_btd_to_world(45.0f),
         .children = make_global_slice<nbloon::Proto*>(black, white),
-        .hitbox = hitbox::HB::make_circle(0.5),
-        .max_hitbox_dist = 0.5,
+        .hitbox = hitbox::HB::make_circle(0.5f),
+        .max_hitbox_dist = 0.5f,
         .sprite = {.mesh = meshes.quad, .texture = textures.zebra, .scale = 1.0f, .effect_textures = bloon_effect_textures },
         });
     nbloon::Proto* zebra = &bloon_protos.back();
@@ -282,8 +282,8 @@ void init_bloon_protos() {
         .type = 0,
         .speed = bloon_speed_btd_to_world(55.0f),
         .children = make_global_slice<nbloon::Proto*>(zebra, zebra),
-        .hitbox = hitbox::HB::make_circle(0.5),
-        .max_hitbox_dist = 0.5,
+        .hitbox = hitbox::HB::make_circle(0.5f),
+        .max_hitbox_dist = 0.5f,
         .sprite = {.mesh = meshes.quad, .texture = textures.rainbow, .scale = 1.0f, .effect_textures = bloon_effect_textures },
         });
     nbloon::Proto* rainbow = &bloon_protos.back();
@@ -294,8 +294,8 @@ void init_bloon_protos() {
         .type = BTYPE_CERAMIC,
         .speed = bloon_speed_btd_to_world(62.5f),
         .children = make_global_slice<nbloon::Proto*>(rainbow, rainbow),
-        .hitbox = hitbox::HB::make_circle(0.5),
-        .max_hitbox_dist = 0.5,
+        .hitbox = hitbox::HB::make_circle(0.5f),
+        .max_hitbox_dist = 0.5f,
         .sprite = {.mesh = meshes.quad, .texture = textures.ceramic, .scale = 1.0f, .effect_textures = bloon_effect_textures },
         });
     nbloon::Proto* ceramic = &bloon_protos.back();
@@ -306,8 +306,8 @@ void init_bloon_protos() {
         .type = BTYPE_LEAD,
         .speed = bloon_speed_btd_to_world(25.0f),
         .children = make_global_slice<nbloon::Proto*>(black, black),
-        .hitbox = hitbox::HB::make_circle(0.5),
-        .max_hitbox_dist = 0.5,
+        .hitbox = hitbox::HB::make_circle(0.5f),
+        .max_hitbox_dist = 0.5f,
         .sprite = {.mesh = meshes.quad, .texture = textures.lead, .scale = 1.0f, .effect_textures = bloon_effect_textures },
         });
 
@@ -317,8 +317,8 @@ void init_bloon_protos() {
         .type = BTYPE_BLIMP,
         .speed = bloon_speed_btd_to_world(25.0f),
         .children = make_global_slice<nbloon::Proto*>(ceramic, ceramic, ceramic, ceramic),
-        .hitbox = hitbox::HB::make_circle(1.0),
-        .max_hitbox_dist = 1.0,
+        .hitbox = hitbox::HB::make_circle(1.0f),
+        .max_hitbox_dist = 1.0f,
         .sprite = {.mesh = meshes.moab, .texture = textures.moab, .scale = 1.0f, .effect_textures = moab_effect_textures },
         });
     nbloon::Proto* moab = &bloon_protos.back();
@@ -329,8 +329,8 @@ void init_bloon_protos() {
         .type = BTYPE_BLIMP,
         .speed = bloon_speed_btd_to_world(6.25f),
         .children = make_global_slice<nbloon::Proto*>(moab, moab, moab, moab),
-        .hitbox = hitbox::HB::make_circle(1.5), // TODO made up: scale factor for BFB relative to MOAB
-        .max_hitbox_dist = 1.5,
+        .hitbox = hitbox::HB::make_circle(1.5f), // TODO made up: scale factor for BFB relative to MOAB
+        .max_hitbox_dist = 1.5f,
         .sprite = {.mesh = meshes.moab, .texture = textures.bfb, .scale = 1.5f, .effect_textures = moab_effect_textures },
         });
     nbloon::Proto* bfb = &bloon_protos.back();
@@ -341,8 +341,8 @@ void init_bloon_protos() {
         .type = BTYPE_BLIMP,
         .speed = bloon_speed_btd_to_world(4.5f),
         .children = make_global_slice<nbloon::Proto*>(bfb, bfb, bfb, bfb),
-        .hitbox = hitbox::HB::make_circle(2.0), // TODO made up: scale factor for ZOMG relative to MOAB
-        .max_hitbox_dist = 2.0,
+        .hitbox = hitbox::HB::make_circle(2.0f), // TODO made up: scale factor for ZOMG relative to MOAB
+        .max_hitbox_dist = 2.0f,
         .sprite = {.mesh = meshes.moab, .texture = textures.zomg, .scale = 2.0f, .effect_textures = moab_effect_textures },
         });
     nbloon::Proto* zomg = &bloon_protos.back();
@@ -353,8 +353,8 @@ void init_bloon_protos() {
         .type = BTYPE_BLIMP | BTYPE_CAMO | BTYPE_LEAD | BTYPE_BLACK,
         .speed = bloon_speed_btd_to_world(66.0f),
         .children = make_global_slice<nbloon::Proto*>(ceramic, ceramic, ceramic, ceramic),
-        .hitbox = hitbox::HB::make_circle(1.2), // TODO made up: scale factor for DDT relative to MOAB
-        .max_hitbox_dist = 1.2,
+        .hitbox = hitbox::HB::make_circle(1.2f), // TODO made up: scale factor for DDT relative to MOAB
+        .max_hitbox_dist = 1.2f,
         .sprite = {.mesh = meshes.moab, .texture = textures.ddt, .scale = 1.2f, .effect_textures = moab_effect_textures },
         });
     nbloon::Proto* ddt = &bloon_protos.back();
@@ -366,8 +366,8 @@ void init_bloon_protos() {
         .type = BTYPE_BLIMP,
         .speed = bloon_speed_btd_to_world(4.5f),
         .children = make_global_slice<nbloon::Proto*>(zomg, zomg, ddt, ddt, ddt),
-        .hitbox = hitbox::HB::make_circle(2.5), // TODO made up: scale factor for BAD relative to MOAB
-        .max_hitbox_dist = 2.5,
+        .hitbox = hitbox::HB::make_circle(2.5f), // TODO made up: scale factor for BAD relative to MOAB
+        .max_hitbox_dist = 2.5f,
         .sprite = {.mesh = meshes.moab, .texture = textures.bad, .scale = 2.5f, .effect_textures = moab_effect_textures },
         });
 }
@@ -529,12 +529,12 @@ void initDartMonkey() {
     // dart 001
     proj_protos.push(*dart000proj);
     nproj::Proto* dart001proj = &proj_protos.back();
-    dart001proj->lifetime_ticks *= 1.35;
+    dart001proj->lifetime_ticks = u32(dart001proj->lifetime_ticks * 1.35);
     // dart 002
     proj_protos.push(*dart000proj);
     nproj::Proto* dart002proj = &proj_protos.back();
-    dart002proj->lifetime_ticks *= 1.6;
-    dart002proj->move.move_simple.speed *= 1.1667;
+    dart002proj->lifetime_ticks = u32(dart002proj->lifetime_ticks * 1.6);
+    dart002proj->move.move_simple.speed *= 1.1667f;
     dart002proj->cannot_hit_type = {}; // can hit all types
     // dart 110
     // dart 101

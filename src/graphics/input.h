@@ -6,7 +6,7 @@
 namespace input {
 
 // how much a key has to be held down for to count as being "held"
-const f32 KEY_HELD_DELAY = 0.15;
+const f32 KEY_HELD_DELAY = 0.15f;
 
 glm::dvec2 mousePos = {};
 glm::dvec2 mouseDelta = {};

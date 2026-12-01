@@ -57,6 +57,7 @@ namespace hitbox {
                     return false;
                 }
             }
+            unreachable;
         }
     };
 }

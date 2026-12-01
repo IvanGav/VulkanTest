@@ -267,7 +267,7 @@ struct Bloon {
         movement.move_helper(STEPS_CHILD_MOVE * child_num, pos, dir);
     }
     void effect_update() {
-        for (i32 i = 0; i < effects.size; i++) {
+        for (i32 i = 0; i < i32(effects.size); i++) {
             if (effects[i].is_dot_ready()) {
                 u32 damage_dealt = min(hp, effects[i].proto->dot_damage); // TODO this does not overkill
                 //towers->find(effects[i].applicant)->pop_count += damage_dealt; // TODO towers is undefined...

@@ -44,7 +44,7 @@ struct Cam {
 };
 
 glm::mat4 getAnimationModelMatrix(visual::Animated const& animation, f32 x, f32 y, f32 dir) {
-    f64 animationProgress = animation.animation_progress();
+    f32 animationProgress = animation.animation_progress();
     if (animation.state == visual::AnimationState::Idle) {
         return glm::rotate(glm::translate(glm::mat4(1.0f), glm::vec3(x, y, 0.0f)), dir + glm::radians(90.0f), glm::vec3(0.0f, 0.0f, 1.0f));
     }
@@ -52,8 +52,8 @@ glm::mat4 getAnimationModelMatrix(visual::Animated const& animation, f32 x, f32 
         f32 moveUp = (1.0f - animationProgress) * 5;
         return glm::translate(glm::rotate(glm::translate(glm::mat4(1.0f), glm::vec3(x, y, 0.0f)), dir + glm::radians(90.0f), glm::vec3(0.0f, 0.0f, 1.0f)), glm::vec3(0.0f, 0.0f, moveUp));
     }
-    animationProgress *= 2.0;
-    animationProgress = animationProgress > 1.0 ? (-(animationProgress - 2.0)) : animationProgress;
+    animationProgress *= 2.0f;
+    animationProgress = animationProgress > 1.0f ? (-(animationProgress - 2.0f)) : animationProgress;
     return glm::rotate(
         glm::rotate(glm::translate(glm::mat4(1.0f), glm::vec3(x, y, 0.0f)), dir + glm::radians(90.0f), glm::vec3(0.0f, 0.0f, 1.0f)),
         f32(animationProgress) * glm::radians(75.0f),
@@ -150,11 +150,11 @@ void handleKeyboardInput(Cam& c) {
     }
     if (input::scrollDelta.y != 0.0) {
         if (c.orthographic) {
-            c.viewWidth -= input::scrollDelta.y / 2.0;
+            c.viewWidth -= f32(input::scrollDelta.y / 2.0);
             c.viewWidth = glm::max(c.viewWidth, 0.0f);
         }
         else {
-            c.fov -= (f32)glm::radians(input::scrollDelta.y * 2.0);
+            c.fov -= f32(glm::radians(input::scrollDelta.y * 2.0));
             c.fov = glm::clamp(c.fov, glm::radians(1.0f), glm::radians(179.0f));
         }
     }
@@ -206,7 +206,7 @@ void handleMouseInput(Cam const& c) {
         }
     }
     if (input::mouseButtonPressed(GLFW_MOUSE_BUTTON_LEFT)) {
-        glm::vec2 pos = raycast(input::mousePos.x, input::mousePos.y, c, 0.0f);
+        glm::vec2 pos = raycast(f32(input::mousePos.x), f32(input::mousePos.y), c, 0.0f);
         if (ui::placementMonkeySelectedIndex == U32_MAX) {
             TID closestMonkey = findClosestMonkey(pos);
             if (closestMonkey != TID{}) {
@@ -283,7 +283,7 @@ void frameTick(Cam const& c) {
         });
     }
     // preview tower
-    glm::vec2 mouseWorldPos = raycast(input::mousePos.x, input::mousePos.y, c, 0.0f);
+    glm::vec2 mouseWorldPos = raycast(f32(input::mousePos.x), f32(input::mousePos.y), c, 0.0f);
     if (ui::placementMonkeySelectedIndex != U32_MAX && !ui::captureMouse) {
         meshList.back().b += 1;
         visual::Animated sprite = tower_protos[ui::placementMonkeySelectedIndex].sprite;

@@ -1,5 +1,7 @@
 #pragma once
 
+#pragma warning (disable : 4455)
+
 #include "mem.h"
 #include "slice.h"
 #include "vec.h"

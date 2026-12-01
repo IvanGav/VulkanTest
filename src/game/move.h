@@ -112,8 +112,8 @@ struct MoveWaypoint {
         f32 dx = waypoint.x - pos_mut.x;
         f32 dy = waypoint.y - pos_mut.y;
         if(std::hypot(dx, dy) < 0.1) { pos_mut = waypoint; return; }
-        pos_mut.x = dx / 8.0;
-        pos_mut.y += dy / 8.0;
+        pos_mut.x = dx / 8.0f;
+        pos_mut.y += dy / 8.0f;
     }
 };
 

@@ -68,7 +68,7 @@ void init() {
 u32 placementMonkeySelectedIndex = U32_MAX;
 void monkeyButton(u32 index, const char* name) {
     if (placementMonkeySelectedIndex == index) {
-        ImGui::PushStyleColor(0, ImVec4(0.3, 1.0, 0.3, 1.0));
+        ImGui::PushStyleColor(0, ImVec4(0.3f, 1.0f, 0.3f, 1.0f));
         if (ImGui::Button(name)) { placementMonkeySelectedIndex = U32_MAX; }
         ImGui::PopStyleColor();
     } else {

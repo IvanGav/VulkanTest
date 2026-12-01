@@ -15,7 +15,7 @@ struct Vec {
     template <typename... Args>
     static Vec with(mem::Arena* arena, Args&&... args) {
         Vec<T> v { .arena = arena };
-        v.reserve(next_power_of_two(sizeof...(args)));
+        v.reserve(u32(next_power_of_two(sizeof...(args))));
         (v.push(std::forward<Args>(args)), ...);
         return v;
     }

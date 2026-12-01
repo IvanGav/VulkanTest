@@ -148,7 +148,7 @@ namespace ntower {
         TargetMode get_target_mode() const { return proto->target_modes[cur_target_mode]; }
 
         void tick() {
-            for (i32 i = 0; i < effects.size; i++) {
+            for (i32 i = 0; i < i32(effects.size); i++) {
                 if (effects[i].is_expired()) {
                     effects.remove_swap(i);
                     i--;

@@ -11,6 +11,11 @@
 #include <vulkan/vulkan.h>
 #include <vulkan/vk_enum_string_helper.h>
 
+#ifdef _WIN32
+// This will prevent a compile warning about a macro redefinition, because glfw is weird like that
+#include <windows.h>
+#endif
+
 #define GLFW_INCLUDE_VULKAN
 #include <GLFW/glfw3.h>
 
@@ -692,7 +697,7 @@ void createDescriptorSetsForTextures() {
     };
     success(vkCreateDescriptorPool(device, &descPoolCI, nullptr, &descriptorPool), "Cannot create descriptor pool for textures");
 
-    u32 variableDescCount = textures.size();
+    u32 variableDescCount = u32(textures.size());
     VkDescriptorSetVariableDescriptorCountAllocateInfo variableDescCountAI{
         .sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_VARIABLE_DESCRIPTOR_COUNT_ALLOCATE_INFO_EXT,
         .descriptorSetCount = 1,
@@ -881,7 +886,7 @@ void recreateSwapchain() {
 TextureRef loadTexture(const char* path) {
     assert(!initialized);
     texturePaths.push_back(path);
-    return texturePaths.size() - 1;
+    return TextureRef(texturePaths.size() - 1);
 }
 
 MeshRef loadMeshObj(const char* path) {
