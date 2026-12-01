@@ -100,7 +100,7 @@ namespace perftest {
 Records (release):
 v1 (this commit):
 Setting 0:
-Update: 1060
+Updates: 1060
 Mean:   ~3.5 ms/update
 Low:    ~2.4 ms/update
 High:   ~8.5-10.0 ms/update
