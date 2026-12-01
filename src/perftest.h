@@ -34,6 +34,7 @@ namespace perftest {
 			/*
 			Pop counts for towers, from top, clockwise:
 			165846, 159249, 149303, 146457, 112950, 114710, 113753, 113585, 137547, 180638
+			Updates should be: 1060
 			*/
 		}
 		default: err("invalid world setup setting (for perftest): ", setting);
@@ -98,11 +99,10 @@ namespace perftest {
 
 /*
 Records (release):
-v1 (this commit):
+v1:
 Setting 0:
-Updates: 1060
-Mean:   ~3.5 ms/update
-Low:    ~2.4 ms/update
-High:   ~8.5-10.0 ms/update
+Mean: ~3.5 ms/update
+Low:  ~2.4 ms/update
+High: ~8.5-10.0 ms/update
 1% high mean: ~7.5 ms/update
 */
