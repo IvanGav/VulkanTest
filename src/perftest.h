@@ -47,7 +47,7 @@ namespace perftest {
 		for (u32 i = 0; i < 8192 && bloons->list.size > 0; i++) {
 			frame_arena.reset();
 			std::chrono::steady_clock::time_point start = std::chrono::high_resolution_clock::now();
-			updateTick();
+			logic::updateTick();
 			std::chrono::steady_clock::time_point end = std::chrono::high_resolution_clock::now();
 			frame_time_ms.push_back(std::chrono::duration<f64, std::chrono::milliseconds::period>(end - start).count());
 			//data::updateTick();
@@ -100,7 +100,7 @@ namespace perftest {
 /*
 Records (release):
 v1:
-Setting 0:
+Setting 0 (6 threads):
 Mean: ~3.5 ms/update
 Low:  ~2.4 ms/update
 High: ~8.5-10.0 ms/update

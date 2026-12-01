@@ -47,7 +47,29 @@ struct {
     engine::MeshRef quad;
 } meshes;
 
-void detectHits(u32 from, u32 to, Vec<P<BID,u32>>* hits) {
+u32 compute_thread_count = 6;
+
+namespace logic {
+
+struct HitRecord {
+    TID tower;
+    i32 damage;
+    bool can_overkill;
+};
+
+struct RecordedHits {
+    Vec<u32> slots; // stores `index+1` where `index` is the index of that BID's hit list in `recorded_hits_infos`
+    Vec<Vec<HitRecord>> infos;
+};
+
+RecordedHits recorded_hits;
+
+void init() {
+    recorded_hits.slots.arena = &frame_arena;
+    recorded_hits.infos.arena = &frame_arena;
+}
+
+void detectHits(u32 from, u32 to, Vec<P<BID, u32>>* hits) {
     for (u32 i = from; i < to; i++) {
         nbloon::Bloon const& bloon = bloons->list[i];
         for (u32 pi = 0; pi < projs->list.size; pi++) {
@@ -68,8 +90,6 @@ void detectHits(u32 from, u32 to, Vec<P<BID,u32>>* hits) {
         }
     }
 }
-
-u32 compute_thread_count = 6;
 
 void updateTick() {
     for (nbloon::Bloon& bloon : bloons->list) {
@@ -118,7 +138,8 @@ void updateTick() {
             }
             if (proj.can_overkill(bloon->type)) {
                 overkillable_hits.push(hit);
-            } else {
+            }
+            else {
                 // safely do damage directly to bloon
                 i32 damage_dealt = min(bloon->hp, actual_proj_damage);
                 bloon->hp -= damage_dealt;
@@ -140,7 +161,8 @@ void updateTick() {
             for (u32 i = 0; i < bloon.num_children(); i++) {
                 children.push(bloon.get_child(i));
             }
-        } else {
+        }
+        else {
             children.push(bloon);
         }
         // the array is guaranteed to be (implicitly) grouped with all same BIDs together
@@ -161,7 +183,8 @@ void updateTick() {
                         damage_dealt += child_ref.proto->hp - max(child_ref.hp, 0);
                     }
                     children.remove(i);
-                } else {
+                }
+                else {
                     i += 1;
                 }
             }
@@ -171,7 +194,8 @@ void updateTick() {
         if (children.size == 1 && children[0].id == bloon.id) {
             // has not been killed; replace with new state
             bloon = children[0];
-        } else {
+        }
+        else {
             // the bloon has been killed; remove it and add its children
             bloons->del(bloon.id); // TODO unsafe to delete from or add to a vec that has a live iterator
             // TODO the order of bloons is deterministic but kind of messed up and unintuitive; fix later
@@ -204,5 +228,19 @@ void remove_tower(TID id) {
     towers->del(id);
 }
 
-// TODO I need a system that will let me to queue up damage on bloons
-// It should not process the hits, but instead, make them easily available to the "update" system to process them
+void record_hit(BID target, TID source, i32 damage, bool can_overkill) {
+    if (target.i >= recorded_hits.slots.size) {
+        recorded_hits.slots.resize(target.i);
+    }
+    if (recorded_hits.slots[target.i] == 0) {
+        // bloon is not yet recorded
+        recorded_hits.infos.push(Vec<HitRecord> {.arena = &frame_arena });
+        recorded_hits.slots[target.i] = recorded_hits.infos.size; // this is on purpose +1 of the true index; it is going to be confusing, but i won't be touching this too often
+    }
+    recorded_hits.infos[recorded_hits.slots[target.i]].push(HitRecord{ .tower = source, .damage = damage, .can_overkill = can_overkill });
+}
+
+Vec<HitRecord> get_hits_for_bloon(BID target) {
+    return recorded_hits.infos[recorded_hits.slots[target.i]];
+}
+}

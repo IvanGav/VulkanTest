@@ -87,7 +87,7 @@ void renderMonkeyWindow() {
     ImGui::End();
     // remove selected tower on delete
     if (ImGui::IsKeyPressed(ImGuiKey_Delete)) {
-        remove_tower(selectedMonkey);
+        logic::remove_tower(selectedMonkey);
         selectedMonkey = TID{};
     }
     if (!show) { selectedMonkey = TID{}; } // if window closed, deselect monkey

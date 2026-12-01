@@ -189,7 +189,7 @@ void handleKeyboardInput(Cam& c) {
     }
     // delete monkey when selected WARNING duplicate of ui's functionality
     if (ui::selectedMonkey != TID{} && input::keyPressed(GLFW_KEY_DELETE)) {
-        remove_tower(ui::selectedMonkey);
+        logic::remove_tower(ui::selectedMonkey);
         ui::selectedMonkey = TID{};
     }
 }
@@ -338,6 +338,7 @@ int main() {
     data::init();
     input::init();
     ui::init();
+    logic::init();
     Cam c = { .pos = glm::vec3(-5.0f, 0.0f, 1.0f), .pitch = 0, .yaw = 0, .fov = glm::radians(45.0f), .viewWidth = 10.0f, .orthographic = false };
     while (!glfwWindowShouldClose(engine::window)) {
         frame_arena.reset();
@@ -348,7 +349,7 @@ int main() {
         if (!ui::captureKeyboard) { handleKeyboardInput(c); }
         frameTick(c);
         if (!gamePaused && data::timeSinceLastUpdate() >= (1.0 / data::TARGET_UPS)) {
-            updateTick();
+            logic::updateTick();
             data::updateTick();
         }
         listen_perftest();
