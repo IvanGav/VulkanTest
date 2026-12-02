@@ -33,9 +33,9 @@ struct Type {
 
 // The core types that game absolutely requires
 const Type BTYPE_BLIMP = { 1 << 0 };
-const Type BTYPE_BOSS = { 2 << 0 };
-//const Type BTYPE_REGROW = { 3 << 0 };
-//const Type BTYPE_FORTIFIED = { 4 << 0 };
+const Type BTYPE_BOSS = { 1 << 1 };
+const Type BTYPE_REGROW = { 1 << 2 };
+const Type BTYPE_FORTIFIED = { 1 << 3 };
 
 const f32 STEPS_CHILD_MOVE = 0.5f;
 
@@ -51,6 +51,8 @@ struct Proto {
     f32 max_hitbox_dist; // distance to farthest point on a hitbox; basically defines the AABB of this hitbox
     bool speed_status_immune; // TODO probably replace with "f32 speed_status_mult" or something, because BFBs also get slowed down less... i think
     Type inherit_types; // types to be gained only if parent has them
+
+    u32 fortified_hp_mult; // regrettably, fortified has to be hard coded for now
 
     visual::Static sprite;
 };
@@ -195,10 +197,10 @@ struct Effect {
         if (applicant != TID{}) { this->applicant = applicant; }
     }
 
-    Effect pass_to_child() const {
+    Effect pass_to_child(bool count_soak_layer) const {
         assert(soak_layers_left > 0);
         Effect e = *this;
-        e.soak_layers_left -= 1;
+        if (count_soak_layer) { e.soak_layers_left -= 1; }
         return e; // TODO optionally refresh the DOT
     }
     bool can_pass_to_child(Type self_type, Type child_type) const {
@@ -224,39 +226,44 @@ struct Bloon {
     TinyVec<Effect, 6> effects;
     EffectStat cumulative_stat_effect_cache;
 
-    static Bloon spawn(Proto* proto, npath::Path* path) {
-        return Bloon {
+    static Bloon spawn(Proto* proto, npath::Path* path, Type apply_type = {}) {
+        Bloon b = Bloon {
             .pos = path->nodes[0],
             .bft = BFT::spawn(),
-            .type = proto->type,
+            .type = proto->type | apply_type,
             .dir = blm::dir(path->nodes[1] - path->nodes[0]),
-            .hp = (i32) proto->hp,
             .movement = nmove::MoveAlongRoad { .waypoint = path->nodes[1], .target_node = 1, .road_pos = 0.0, .speed = proto->speed, .path = path },
             .proto = proto,
             .effects = { .arena = &round_arena } // bloons cannot survive past the end of round
         };
+        b.hp = i32(b.get_max_hp()); // will include fortified bonus when `b` has fortified type
+        if (apply_type.has_any(BTYPE_REGROW)) { todo; }
+        return b;
     }
 
     // `child_num` is 0-indexed
-    Bloon get_child(u32 child_num, bool add_own_hp = true) const {
+    // if `add_own_hp` is true, current `hp` is added to child's `hp`; useful for overkill calculations
+    // if `count_effect_soak_layer` is false, effects will not decrease their soak layers; useful to control when effect soaking is applied vs just passed down during bloon overkill
+    Bloon get_child(u32 child_num, bool add_own_hp = true, bool count_effect_soak_layer = true) const {
         assert(child_num < proto->children.size);
         Proto* child_proto = proto->children[child_num];
         TinyVec<Effect, 6> child_effects = { .arena = &round_arena };
         for (u32 i = 0; i < effects.size; i++) {
             if (effects[i].can_pass_to_child(get_type(), child_proto->type)) { // Note, uses the base child type without any effects applied; should not matter at all, but would be recursive problem otherwise
-                child_effects.push(effects[i].pass_to_child());
+                child_effects.push(effects[i].pass_to_child(count_effect_soak_layer));
             }
         }
-        Bloon child = Bloon {
+        Bloon child = Bloon{
             .pos = pos,
             .bft = bft.get_child(proto->children.size, child_num),
             .type = child_proto->type | (child_proto->inherit_types & type), // Note, this uses the base type, not including any that were added with effects, since effects are responsible for soaking self to children
             .dir = dir,
-            .hp = add_own_hp ? child_proto->hp + hp : child_proto->hp,
             .movement = movement,
             .proto = child_proto,
             .effects = child_effects
         };
+        child.hp = i32(child.get_max_hp()); // will include fortified bonus when `b` has fortified type
+        if (add_own_hp) { child.hp += hp; }
         child.movement.speed = child_proto->speed;
         return child;
     }
@@ -273,8 +280,6 @@ struct Bloon {
     void effect_update() {
         for (i32 i = 0; i < i32(effects.size); i++) {
             if (effects[i].is_dot_ready()) {
-                //u32 damage_dealt = min(hp, effects[i].proto->dot_damage); // TODO this does not overkill
-                //hp -= damage_dealt;
                 logic::record_hit(id, effects[i].applicant, effects[i].proto->dot_damage, !get_type().has_any(BTYPE_BLIMP));
                 effects[i].refresh_dot();
             }
@@ -295,6 +300,9 @@ struct Bloon {
     Type get_type() const {
         return (type - cumulative_stat_effect_cache.remove_type) | cumulative_stat_effect_cache.add_type;
     }
+    u32 get_max_hp() const {
+        return get_type().has_any(BTYPE_FORTIFIED) ? (proto->hp * proto->fortified_hp_mult) : proto->hp;
+    }
 
     void apply_effect(EffectProto const* proto, TID applicant) {
         assert(!proto->is_null());
@@ -309,13 +317,17 @@ struct Bloon {
     }
 
     engine::TexList get_textures() const {
-        engine::TexList textures = { .num = 1, .list = { this->proto->sprite.texture } };
-        for (u32 i = 0; i < effects.size; i++) {
-            textures.list[textures.num] = this->proto->sprite.tex_for_effect_id(effects[i].proto->sprite_id);
-            textures.num += 1;
-            if (textures.num == engine::TexList::max_textures()) { break; }
+        engine::TexList btexlist = { .num = 1, .list = { this->proto->sprite.texture } };
+        if (get_type().has_any(BTYPE_FORTIFIED)) {
+            btexlist.list[btexlist.num] = textures.effect.fortified;
+            btexlist.num += 1;
         }
-        return textures;
+        for (u32 i = 0; i < effects.size; i++) {
+            btexlist.list[btexlist.num] = this->proto->sprite.tex_for_effect_id(effects[i].proto->sprite_id);
+            btexlist.num += 1;
+            if (btexlist.num == engine::TexList::max_textures()) { break; }
+        }
+        return btexlist;
     }
 
     auto operator<=>(const Bloon&) const = default;
@@ -325,16 +337,17 @@ struct Bloon {
 
 using nbloon::BTYPE_BLIMP;
 using nbloon::BTYPE_BOSS;
-const nbloon::Type BTYPE_CAMO = { 1 << 2 };
-const nbloon::Type BTYPE_LEAD = { 1 << 3 };
-const nbloon::Type BTYPE_CERAMIC = { 1 << 4 };
-const nbloon::Type BTYPE_FROZEN = { 1 << 5 };
+using nbloon::BTYPE_FORTIFIED;
+using nbloon::BTYPE_REGROW;
+const nbloon::Type BTYPE_CAMO = { 1 << 4 };
+const nbloon::Type BTYPE_LEAD = { 1 << 5 };
+const nbloon::Type BTYPE_CERAMIC = { 1 << 6 };
+const nbloon::Type BTYPE_FROZEN = { 1 << 7 };
 
-const nbloon::Type BTYPE_BLACK = { 1 << 6 };
-const nbloon::Type BTYPE_WHITE = { 1 << 7 };
-const nbloon::Type BTYPE_PURPLE = { 1 << 8 };
-const nbloon::Type BTYPE_FORTIFIED = { 1 << 9 };
+const nbloon::Type BTYPE_BLACK = { 1 << 8 };
+const nbloon::Type BTYPE_WHITE = { 1 << 9 };
+const nbloon::Type BTYPE_PURPLE = { 1 << 10 };
 
-const nbloon::Type BTYPE_GLUE = { 1 << 10 };
+const nbloon::Type BTYPE_GLUE = { 1 << 11 };
 
 const nbloon::Type PTYPE_SHARP = BTYPE_LEAD | BTYPE_FROZEN;

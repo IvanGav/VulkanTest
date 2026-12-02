@@ -93,11 +93,15 @@ void renderMonkeyWindow() {
     if (!show) { selectedMonkey = TID{}; } // if window closed, deselect monkey
 }
 
+bool makeFortified = false;
 void renderBloonSpawnWindow(bool* show) {
     assert(*show == true);
     ImGui::Begin("Spawn Bloons", show);
+    ImGui::Checkbox("Fortified", &makeFortified);
+    nbloon::Type addType = {};
+    if (makeFortified) { addType = addType | BTYPE_FORTIFIED; }
     for (nbloon::Proto& proto : bloon_protos) {
-        if (ImGui::Button(proto.name)) { bloons->add(nbloon::Bloon::spawn(&proto, &path)); }
+        if (ImGui::Button(proto.name)) { bloons->add(nbloon::Bloon::spawn(&proto, &path, addType)); }
     }
     ImGui::End();
 }
@@ -109,7 +113,7 @@ void renderBloonInfoWindow(bool* show) {
         info = info + b.proto->name + " (" + std::to_string(b.id.i) + '/' + std::to_string(b.id.gen) + "):" + '\n';
         info = info + "  hp: " + std::to_string(b.hp) + '\n';
         for (nbloon::Effect const& e : b.effects) {
-            info = info + "  " + e.proto->name + ": " + std::to_string((i32)e.expire_tick - (i32)data::update) + '\n';
+            info = info + "  " + e.proto->name + ": lifetime = " + std::to_string((i32)e.expire_tick - (i32)data::update) + "; soak = " + std::to_string(e.soak_layers_left) + '\n';
         }
     }
     ImGui::Begin("Bloons info", show);

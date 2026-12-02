@@ -78,6 +78,7 @@ void load_textures() {
     textures.effect.blimp_glue = engine::loadTexture("asset/blimp/moab_glue.png");
     textures.effect.bloon_corrosive_glue = engine::loadTexture("asset/bloon/bloon_corrosive_glue.png");
     textures.effect.blimp_corrosive_glue = engine::loadTexture("asset/blimp/moab_corrosive_glue.png");
+    textures.effect.fortified = engine::loadTexture("asset/bloon/fortified.png");
 }
 
 void load_meshes() {
@@ -164,6 +165,14 @@ void init_projectile_protos() {
         .apply_effect = nbloon::EffectProto {.name = "damage_glue", .id = 0, .priority = 1, .sprite_id = 1, .duration_ticks = 300, .soak_layer_count = 7, .stat = {.speed_mult = 0.5f, .add_type = BTYPE_GLUE }, .dot_damage = 2, .dot_cooldown_ticks = 30 },
         .sprite = {.mesh = meshes.quad, .texture = textures.glue_projectile },
         });
+    proj_protos.push(nproj::Proto{
+        .damage = 99999,
+        .pierce = 8,
+        .move = nmove::Move{.type = nmove::Type::MoveSimple, .move_simple = nmove::MoveSimple{.speed = 3.0f } },
+        .hitbox = hitbox::HB::make_circle(1.0f),
+        .lifetime_ticks = 50,
+        .sprite = {.mesh = meshes.quad, .texture = textures.projectile }
+        });
 }
 
 void init_bloon_protos() {
@@ -177,6 +186,8 @@ void init_bloon_protos() {
         .children = {},
         .hitbox = hitbox::HB::make_circle(0.5f),
         .max_hitbox_dist = 0.5f,
+        .inherit_types = BTYPE_CAMO | BTYPE_REGROW,
+        .fortified_hp_mult = 1,
         .sprite = {.mesh = meshes.quad, .texture = textures.red, .scale = 1.0f, .effect_textures = bloon_effect_textures },
         });
     nbloon::Proto* red = &bloon_protos.back();
@@ -189,6 +200,8 @@ void init_bloon_protos() {
         .children = make_global_slice<nbloon::Proto*>(red),
         .hitbox = hitbox::HB::make_circle(0.5f),
         .max_hitbox_dist = 0.5f,
+        .inherit_types = BTYPE_CAMO | BTYPE_REGROW,
+        .fortified_hp_mult = 1,
         .sprite = {.mesh = meshes.quad, .texture = textures.blue, .scale = 1.0f, .effect_textures = bloon_effect_textures },
         });
     nbloon::Proto* blue = &bloon_protos.back();
@@ -201,6 +214,8 @@ void init_bloon_protos() {
         .children = make_global_slice<nbloon::Proto*>(blue),
         .hitbox = hitbox::HB::make_circle(0.5f),
         .max_hitbox_dist = 0.5f,
+        .inherit_types = BTYPE_CAMO | BTYPE_REGROW,
+        .fortified_hp_mult = 1,
         .sprite = {.mesh = meshes.quad, .texture = textures.green, .scale = 1.0f, .effect_textures = bloon_effect_textures },
         });
     nbloon::Proto* green = &bloon_protos.back();
@@ -213,6 +228,8 @@ void init_bloon_protos() {
         .children = make_global_slice<nbloon::Proto*>(green),
         .hitbox = hitbox::HB::make_circle(0.5f),
         .max_hitbox_dist = 0.5f,
+        .inherit_types = BTYPE_CAMO | BTYPE_REGROW,
+        .fortified_hp_mult = 1,
         .sprite = {.mesh = meshes.quad, .texture = textures.yellow, .scale = 1.0f, .effect_textures = bloon_effect_textures },
         });
     nbloon::Proto* yellow = &bloon_protos.back();
@@ -225,6 +242,8 @@ void init_bloon_protos() {
         .children = make_global_slice<nbloon::Proto*>(yellow),
         .hitbox = hitbox::HB::make_circle(0.5f),
         .max_hitbox_dist = 0.5f,
+        .inherit_types = BTYPE_CAMO | BTYPE_REGROW,
+        .fortified_hp_mult = 1,
         .sprite = {.mesh = meshes.quad, .texture = textures.pink, .scale = 1.0f, .effect_textures = bloon_effect_textures },
         });
     nbloon::Proto* pink = &bloon_protos.back();
@@ -237,6 +256,8 @@ void init_bloon_protos() {
         .children = make_global_slice<nbloon::Proto*>(pink, pink),
         .hitbox = hitbox::HB::make_circle(0.5f),
         .max_hitbox_dist = 0.5f,
+        .inherit_types = BTYPE_CAMO | BTYPE_REGROW,
+        .fortified_hp_mult = 1,
         .sprite = {.mesh = meshes.quad, .texture = textures.black, .scale = 0.75f, .effect_textures = bloon_effect_textures },
         });
     nbloon::Proto* black = &bloon_protos.back();
@@ -249,6 +270,8 @@ void init_bloon_protos() {
         .children = make_global_slice<nbloon::Proto*>(pink, pink),
         .hitbox = hitbox::HB::make_circle(0.5f),
         .max_hitbox_dist = 0.5f,
+        .inherit_types = BTYPE_CAMO | BTYPE_REGROW,
+        .fortified_hp_mult = 1,
         .sprite = {.mesh = meshes.quad, .texture = textures.white, .scale = 0.75f, .effect_textures = bloon_effect_textures },
         });
     nbloon::Proto* white = &bloon_protos.back();
@@ -261,6 +284,8 @@ void init_bloon_protos() {
         .children = make_global_slice<nbloon::Proto*>(pink, pink),
         .hitbox = hitbox::HB::make_circle(0.5f),
         .max_hitbox_dist = 0.5f,
+        .inherit_types = BTYPE_CAMO | BTYPE_REGROW,
+        .fortified_hp_mult = 1,
         .sprite = {.mesh = meshes.quad, .texture = textures.urple, .scale = 1.0f, .effect_textures = bloon_effect_textures },
         });
 
@@ -272,6 +297,8 @@ void init_bloon_protos() {
         .children = make_global_slice<nbloon::Proto*>(black, white),
         .hitbox = hitbox::HB::make_circle(0.5f),
         .max_hitbox_dist = 0.5f,
+        .inherit_types = BTYPE_CAMO | BTYPE_REGROW,
+        .fortified_hp_mult = 1,
         .sprite = {.mesh = meshes.quad, .texture = textures.zebra, .scale = 1.0f, .effect_textures = bloon_effect_textures },
         });
     nbloon::Proto* zebra = &bloon_protos.back();
@@ -284,6 +311,8 @@ void init_bloon_protos() {
         .children = make_global_slice<nbloon::Proto*>(zebra, zebra),
         .hitbox = hitbox::HB::make_circle(0.5f),
         .max_hitbox_dist = 0.5f,
+        .inherit_types = BTYPE_CAMO | BTYPE_REGROW,
+        .fortified_hp_mult = 1,
         .sprite = {.mesh = meshes.quad, .texture = textures.rainbow, .scale = 1.0f, .effect_textures = bloon_effect_textures },
         });
     nbloon::Proto* rainbow = &bloon_protos.back();
@@ -296,6 +325,8 @@ void init_bloon_protos() {
         .children = make_global_slice<nbloon::Proto*>(rainbow, rainbow),
         .hitbox = hitbox::HB::make_circle(0.5f),
         .max_hitbox_dist = 0.5f,
+        .inherit_types = BTYPE_FORTIFIED | BTYPE_CAMO | BTYPE_REGROW,
+        .fortified_hp_mult = 2,
         .sprite = {.mesh = meshes.quad, .texture = textures.ceramic, .scale = 1.0f, .effect_textures = bloon_effect_textures },
         });
     nbloon::Proto* ceramic = &bloon_protos.back();
@@ -308,6 +339,8 @@ void init_bloon_protos() {
         .children = make_global_slice<nbloon::Proto*>(black, black),
         .hitbox = hitbox::HB::make_circle(0.5f),
         .max_hitbox_dist = 0.5f,
+        .inherit_types = BTYPE_FORTIFIED | BTYPE_CAMO | BTYPE_REGROW,
+        .fortified_hp_mult = 4,
         .sprite = {.mesh = meshes.quad, .texture = textures.lead, .scale = 1.0f, .effect_textures = bloon_effect_textures },
         });
 
@@ -319,6 +352,8 @@ void init_bloon_protos() {
         .children = make_global_slice<nbloon::Proto*>(ceramic, ceramic, ceramic, ceramic),
         .hitbox = hitbox::HB::make_circle(1.0f),
         .max_hitbox_dist = 1.0f,
+        .inherit_types = BTYPE_FORTIFIED,
+        .fortified_hp_mult = 2,
         .sprite = {.mesh = meshes.moab, .texture = textures.moab, .scale = 1.0f, .effect_textures = moab_effect_textures },
         });
     nbloon::Proto* moab = &bloon_protos.back();
@@ -331,6 +366,8 @@ void init_bloon_protos() {
         .children = make_global_slice<nbloon::Proto*>(moab, moab, moab, moab),
         .hitbox = hitbox::HB::make_circle(1.5f), // TODO made up: scale factor for BFB relative to MOAB
         .max_hitbox_dist = 1.5f,
+        .inherit_types = BTYPE_FORTIFIED,
+        .fortified_hp_mult = 2,
         .sprite = {.mesh = meshes.moab, .texture = textures.bfb, .scale = 1.5f, .effect_textures = moab_effect_textures },
         });
     nbloon::Proto* bfb = &bloon_protos.back();
@@ -343,6 +380,8 @@ void init_bloon_protos() {
         .children = make_global_slice<nbloon::Proto*>(bfb, bfb, bfb, bfb),
         .hitbox = hitbox::HB::make_circle(2.0f), // TODO made up: scale factor for ZOMG relative to MOAB
         .max_hitbox_dist = 2.0f,
+        .inherit_types = BTYPE_FORTIFIED,
+        .fortified_hp_mult = 2,
         .sprite = {.mesh = meshes.moab, .texture = textures.zomg, .scale = 2.0f, .effect_textures = moab_effect_textures },
         });
     nbloon::Proto* zomg = &bloon_protos.back();
@@ -355,6 +394,8 @@ void init_bloon_protos() {
         .children = make_global_slice<nbloon::Proto*>(ceramic, ceramic, ceramic, ceramic),
         .hitbox = hitbox::HB::make_circle(1.2f), // TODO made up: scale factor for DDT relative to MOAB
         .max_hitbox_dist = 1.2f,
+        .inherit_types = BTYPE_FORTIFIED,
+        .fortified_hp_mult = 2,
         .sprite = {.mesh = meshes.moab, .texture = textures.ddt, .scale = 1.2f, .effect_textures = moab_effect_textures },
         });
     nbloon::Proto* ddt = &bloon_protos.back();
@@ -368,6 +409,7 @@ void init_bloon_protos() {
         .children = make_global_slice<nbloon::Proto*>(zomg, zomg, ddt, ddt, ddt),
         .hitbox = hitbox::HB::make_circle(2.5f), // TODO made up: scale factor for BAD relative to MOAB
         .max_hitbox_dist = 2.5f,
+        .fortified_hp_mult = 2,
         .sprite = {.mesh = meshes.moab, .texture = textures.bad, .scale = 2.5f, .effect_textures = moab_effect_textures },
         });
 }
@@ -381,6 +423,7 @@ void init_tower_protos() {
     nproj::Proto* projop2dmg = &proj_protos[4];
     nproj::Proto* projglue = &proj_protos[5];
     nproj::Proto* projdamageglue = &proj_protos[6];
+    nproj::Proto* projop3 = &proj_protos[7];
     tower_protos.push(ntower::Proto{
         .attacks = make_global_slice<ntower::Attack>(
             ntower::Attack{
@@ -452,6 +495,19 @@ void init_tower_protos() {
         .target_modes = standard_target_modes,
         .sprite = { .mesh = meshes.monke, .texture = textures.monke2, .state = visual::AnimationState::Spawn, .animation_duration_ref = 0, .animation_transition_ref = 0 },
         .tower_name = "Op Railgun"
+    });
+    tower_protos.push(ntower::Proto{
+        .attacks = make_global_slice<ntower::Attack>(
+            ntower::Attack{
+                .attack = new std::function([proj_proto = projop3](ntower::Tower* tower, nproj::Effect const& buff_context) {
+                    return simple_attack<10.0f>(tower, buff_context, proj_proto);
+                }),
+                .cooldown_ticks = 100
+            }
+        ),
+        .target_modes = standard_target_modes,
+        .sprite = {.mesh = meshes.monke, .texture = textures.monke2, .state = visual::AnimationState::Spawn, .animation_duration_ref = 0, .animation_transition_ref = 0 },
+        .tower_name = "Op Oneshot"
     });
     tower_protos.push(ntower::Proto{
         .attacks = make_global_slice<ntower::Attack>(

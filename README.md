@@ -344,16 +344,16 @@ ___
 
 Possible Weekly Plan:
 1. Week 1
-	- Bloon effect id/priority system (ie implement glue gunner)
-	- Bloon effects properly downpropagate when bloon is overkilled
-	- DOT can overkill
+	- ~~Bloon effect id/priority system (ie implement glue gunner)~~
+	- ~~Bloon effects properly downpropagate when bloon is overkilled~~
+	- ~~DOT can overkill~~ (this actually took so long because of the main logic function rewrite)
+	- ~~DOT pop attribution (ensure works if implemented already)~~ (automatically included with the rewrite above)
+	- ~~Fortified~~
 	- Regrow
-	- Fortified
 	- Sprites requested from bloon (eg different base sprite on regrow)
 		- Kind of already the case actually, but make better
 	- Meshes requested from bloon (eg effects can add custom meshes)
 		- Bloon damage stages included here
-	- DOT pop attribution (ensure works if implemented already)
 	- Bloon effects testing
 	- Money on pop and bonus money income (integrate with regrow and money up effects)
 2. Week 2

@@ -8,50 +8,9 @@
 // TODO move into `prelude.h` and get out of here
 npath::Path path;
 
-struct {
-    engine::TextureRef monke;
-    engine::TextureRef monke2;
-    engine::TextureRef projectile;
-    engine::TextureRef glue_projectile;
-    engine::TextureRef ground;
-
-    engine::TextureRef moab;
-    engine::TextureRef bfb;
-    engine::TextureRef zomg;
-    engine::TextureRef ddt;
-    engine::TextureRef bad;
-
-    engine::TextureRef red;
-    engine::TextureRef blue;
-    engine::TextureRef green;
-    engine::TextureRef yellow;
-    engine::TextureRef pink;
-    engine::TextureRef black;
-    engine::TextureRef white;
-    engine::TextureRef zebra;
-    engine::TextureRef lead;
-    engine::TextureRef rainbow;
-    engine::TextureRef urple;
-    engine::TextureRef ceramic;
-
-    struct {
-        engine::TextureRef bloon_glue;
-        engine::TextureRef blimp_glue;
-        engine::TextureRef bloon_corrosive_glue;
-        engine::TextureRef blimp_corrosive_glue;
-    } effect;
-} textures;
-
-struct {
-    engine::MeshRef monke;
-    engine::MeshRef moab;
-    engine::MeshRef quad;
-} meshes;
-
 u32 compute_thread_count = 6;
 
 namespace logic {
-
     std::mutex frame_arena_mutex;
 
     struct HitRecord {
@@ -97,8 +56,7 @@ namespace logic {
             if (slots[target.i] == 0) {
                 infos.push({ target, hits });
                 slots[target.i] = infos.size; // this is on purpose +1 of the true index; it is going to be confusing, but i won't be touching this too often
-            }
-            else {
+            } else {
                 find(target).push_slice(hits.full_slice());
             }
         }
@@ -164,11 +122,10 @@ namespace logic {
                     bloon.proto->hitbox.intersect(&proj.proto->hitbox, bloon.pos, proj.pos, bloon.dir, proj.dir) &&
                     proj.can_hit(bloon.type) &&
                     !projs->has_hit(proj.id, bloon.bft)
-                    ) {
+                ) {
                     if (proj.can_pop(bloon.type)) {
                         hits.push(P<BID, PID>{ bloon.id, proj.id }, frame_arena_mutex);
-                    }
-                    else {
+                    } else {
                         proj.pierce = 0; // thread safe because we discard this projectile's hits later anyway
                     }
                 }
@@ -219,9 +176,9 @@ namespace logic {
             assert(bloon != nullptr);
             children.clear();
             children.push(*bloon); // queue up this bloon for damaging
+            bool is_parent = true; // the only bloon in `children` is the original `bloon`
             for (HitRecord const& hit : bhits.b) {
                 if (hit.proj != PID{}) {
-                    if (projs->find(hit.proj) == nullptr) { std::cout << hit.proj.i << "i" << hit.proj.gen << "g is nullptr, while the projs.size = " << projs->list.size; panic; }
                     nproj::Projectile& proj = *projs->find(hit.proj);
                     if (proj.pierce == 0) { continue; } // this projectile has hit a bloon it cannot pop and died
                     proj.pierce -= 1;
@@ -234,11 +191,10 @@ namespace logic {
                 }
                 u32 damage_dealt = 0;
                 // non-overkilling damage; can only apply if the original bloon hasn't popped yet
-                if (!hit.can_overkill && (children.size == 1 && children[0].id == bloon->id)) {
+                if (!hit.can_overkill && is_parent) {
                     damage_dealt += min(u32(max(0, children[0].hp)), hit.damage); // do as much damage as possible until bloon is left with 0 hp; if bloon is already overkilled - do 0 damage; honestly the negative hp check is not needed... but I'm keeping it for bug prevention sake
                     children[0].hp -= damage_dealt;
-                }
-                else if (hit.can_overkill) {
+                } else if (hit.can_overkill) {
                     for (nbloon::Bloon& b : children) {
                         damage_dealt += min(u32(max(0, b.hp)), hit.damage); // only attribute the damage dealt to this layer
                         b.hp -= i32(hit.damage);
@@ -247,13 +203,15 @@ namespace logic {
                 for (u32 i = 0; i < children.size;) {
                     if (children[i].is_dead()) {
                         for (u32 j = 0; j < children[i].num_children(); j++) {
-                            children.push(children[i].get_child(j));
+                            children.push(children[i].get_child(j, true, is_parent));
+                            //children.push(children[i].get_child(j, true, true));
                             nbloon::Bloon const& child = children.back();
-                            damage_dealt += child.proto->hp - max(child.hp, 0); // TODO if fortified, `child.proto->hp` is inaccurate
+                            //damage_dealt += child.proto->hp - max(child.hp, 0); // TODO if fortified, `child.proto->hp` is inaccurate
+                            damage_dealt += child.get_max_hp() - max(child.hp, 0); // TODO if fortified, `child.proto->hp` is inaccurate
                         }
                         children.remove_swap(i);
-                    }
-                    else {
+                        is_parent = false; // there are children in the `children` list instead of the original `bloon`
+                    } else {
                         i += 1;
                     }
                 }
@@ -264,8 +222,7 @@ namespace logic {
             if (children.size == 1 && children[0].id == bloon->id) {
                 // has not been killed; replace with new state
                 *bloon = children[0];
-            }
-            else {
+            } else {
                 // the bloon has been killed; remove it and add its children
                 bloons->del(bloon->id);
                 //std::sort(children.begin(), children.end()); // TODO make bloon comparison operator actually good
@@ -278,8 +235,7 @@ namespace logic {
         for (u32 i = 0; i < projs->list.size;) {
             if (projs->list[i].pierce == 0 || projs->list[i].lifetime_ticks == 0) {
                 projs->del(projs->list[i].id);
-            }
-            else {
+            } else {
                 i += 1;
             }
         }

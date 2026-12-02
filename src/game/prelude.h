@@ -10,6 +10,47 @@
 #include "../graphics/data.h"
 #include "../blm.h"
 
+struct {
+    engine::TextureRef monke;
+    engine::TextureRef monke2;
+    engine::TextureRef projectile;
+    engine::TextureRef glue_projectile;
+    engine::TextureRef ground;
+
+    engine::TextureRef moab;
+    engine::TextureRef bfb;
+    engine::TextureRef zomg;
+    engine::TextureRef ddt;
+    engine::TextureRef bad;
+
+    engine::TextureRef red;
+    engine::TextureRef blue;
+    engine::TextureRef green;
+    engine::TextureRef yellow;
+    engine::TextureRef pink;
+    engine::TextureRef black;
+    engine::TextureRef white;
+    engine::TextureRef zebra;
+    engine::TextureRef lead;
+    engine::TextureRef rainbow;
+    engine::TextureRef urple;
+    engine::TextureRef ceramic;
+
+    struct {
+        engine::TextureRef bloon_glue;
+        engine::TextureRef blimp_glue;
+        engine::TextureRef bloon_corrosive_glue;
+        engine::TextureRef blimp_corrosive_glue;
+        engine::TextureRef fortified;
+    } effect;
+} textures;
+
+struct {
+    engine::MeshRef monke;
+    engine::MeshRef moab;
+    engine::MeshRef quad;
+} meshes;
+
 namespace nbloon { struct Proto; struct Bloon; }
 namespace nproj { struct Proto; struct Projectile; }
 namespace ntower { struct Proto; struct Tower; }
