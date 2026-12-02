@@ -305,7 +305,7 @@ ___
 TODO list without a particular order:
 - When selecting or putting down a tower, draw a radius gizmo
 - ~~When selecting or putting down a tower, draw outline~~
-- Bloon effects
+- ~~Bloon effects~~
 - Bloon fortified type
 - Bloon regrow type
 - Bloon drop cash
@@ -339,3 +339,67 @@ TODO list without a particular order:
 - Performance testing framework
 - Determinism testing framework
 - Save states
+
+___
+
+Possible Weekly Plan:
+1. Week 1
+	- Bloon effect id/priority system (ie implement glue gunner)
+	- Bloon effects properly downpropagate when bloon is overkilled
+	- DOT can overkill
+	- Regrow
+	- Fortified
+	- Sprites requested from bloon (eg different base sprite on regrow)
+		- Kind of already the case actually, but make better
+	- Meshes requested from bloon (eg effects can add custom meshes)
+		- Bloon damage stages included here
+	- DOT pop attribution (ensure works if implemented already)
+	- Bloon effects testing
+	- Money on pop and bonus money income (integrate with regrow and money up effects)
+2. Week 2
+	- Tower abilities
+	- Tower effects
+	- Improve movement
+	- Add movement modifiers
+	- Add subtowers
+	- Add tower buffs
+	- Add tower range buffs
+	- Add tower targeted buffs
+	- Tower kind/category/path
+	- Replace tower with another tower (temporarily or permanently)
+	- Spawn subtowers as "attack"
+3. Week 3
+	- Path bezier curves
+	- Smooth bloon rotations
+	- Add necromancer (ie backwards path movement)
+	- Add terrain types and tower placement types
+	- Add verticality and just better terrain loading
+	- Add raycast against surfaces
+	- Add raycast boxes on terrain surfaces and towers
+	- Cannot place towers next to other towers
+4. Week 4
+	- Add range gizmo
+	- Add particle system
+	- Add rounds
+	- Add lives
+	- Add on-bloon-exit events and abilities
+5. Week 5
+	- Line of sight
+	- Performance testing framework
+6. Week 6
+	- Decouple rendering from game logic by the means of threads
+	- Meta creation system for prototypes
+7. Week 7
+	- Save states
+	- Ensure determinism
+8. Week 8
+	- Multiplayer part 1
+9. Week 9
+	- Multiplayer part 2
+10. Final Week
+	- Main menu
+	- Level select
+	- Settings
+	- Shader improvements
+
+For the record, I think this is an unrealistic timeline. But I'll see how far I get.
