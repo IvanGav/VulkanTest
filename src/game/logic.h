@@ -207,11 +207,11 @@ void updateTick() {
             u32 damage_dealt = 0;
             // non-overkilling damage; can only apply if the original bloon hasn't popped yet
             if (!hit.can_overkill && (children.size == 1 && children[0].id == bloon->id)) {
-                damage_dealt = u32(max(0, min(children[0].hp, i32(hit.damage)))); // do as much damage as possible until bloon is left with 0 hp; if bloon is already overkilled - do 0 damage; honestly the negative hp check is not needed... but I'm keeping it for bug prevention sake
+                damage_dealt += min(u32(max(0, children[0].hp)), hit.damage); // do as much damage as possible until bloon is left with 0 hp; if bloon is already overkilled - do 0 damage; honestly the negative hp check is not needed... but I'm keeping it for bug prevention sake
                 children[0].hp -= damage_dealt;
             } else if (hit.can_overkill) {
                 for (nbloon::Bloon& b : children) {
-                    damage_dealt += u32(max(0, min(children[0].hp, i32(hit.damage)))); // only attribute the damage dealt to this layer
+                    damage_dealt += min(u32(max(0, b.hp)), hit.damage); // only attribute the damage dealt to this layer
                     b.hp -= i32(hit.damage);
                 }
             }
