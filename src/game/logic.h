@@ -64,7 +64,7 @@ struct HitRecord {
 // mini slot map without ability to remove elements
 struct RecordedHits {
     ThreadVec<u32> slots; // stores `index+1` where `index` is the index of that BID's hit list in `recorded_hits_infos`; that also means that if `slots[i] == 0`, then it's an unintialized value
-    ThreadVec<P<BID, Vec<HitRecord>>> infos;
+    ThreadVec<P<BID, ThreadVec<HitRecord>>> infos;
 
     static RecordedHits create() { return { .slots = {.arena = &frame_arena }, .infos = {.arena = &frame_arena} }; }
 
@@ -74,10 +74,10 @@ struct RecordedHits {
         }
         if (slots[target.i] == 0) {
             // bloon is not yet recorded
-            infos.push({ target, Vec<HitRecord> {.arena = &frame_arena } }, frame_arena_mutex);
+            infos.push({ target, ThreadVec<HitRecord> {.arena = &frame_arena } }, frame_arena_mutex);
             slots[target.i] = infos.size; // this is on purpose +1 of the true index; it is going to be confusing, but i won't be touching this too often
         }
-        find(target).push(HitRecord{.tower = source, .damage = damage, .can_overkill = can_overkill});
+        find(target).push(HitRecord{.tower = source, .damage = damage, .can_overkill = can_overkill}, frame_arena_mutex);
     }
     void record_proj_hit(BID target, PID source) {
         if (target.i >= slots.size) {
@@ -85,14 +85,14 @@ struct RecordedHits {
         }
         if (slots[target.i] == 0) {
             // bloon is not yet recorded
-            infos.push({ target, Vec<HitRecord> {.arena = &frame_arena } }, frame_arena_mutex);
+            infos.push({ target, ThreadVec<HitRecord> {.arena = &frame_arena } }, frame_arena_mutex);
             slots[target.i] = infos.size; // this is on purpose +1 of the true index; it is going to be confusing, but i won't be touching this too often
         }
         nproj::Projectile const* p = projs->find(source);
         nbloon::Bloon const* b = bloons->find(target);
-        find(target).push(HitRecord{.proj = source, .tower = p->parent_tower, .damage = p->get_damage(b->get_type()), .can_overkill = p->can_overkill(b->get_type())});
+        find(target).push(HitRecord{.proj = source, .tower = p->parent_tower, .damage = p->get_damage(b->get_type()), .can_overkill = p->can_overkill(b->get_type())}, frame_arena_mutex);
     }
-    void add_record(BID target, Vec<HitRecord> hits) {
+    void add_record(BID target, ThreadVec<HitRecord> hits) {
         if (target.i >= slots.size) {
             slots.resize(target.i+1, frame_arena_mutex);
         }
@@ -100,10 +100,10 @@ struct RecordedHits {
             infos.push({ target, hits }, frame_arena_mutex);
             slots[target.i] = infos.size; // this is on purpose +1 of the true index; it is going to be confusing, but i won't be touching this too often
         } else {
-            find(target).push_slice(hits.full_slice());
+            find(target).push_slice(hits.full_slice(), frame_arena_mutex);
         }
     }
-    Vec<HitRecord>& find(BID target) {
+    ThreadVec<HitRecord>& find(BID target) {
         assert(slots[target.i] - 1 < infos.size);
         return infos[slots[target.i]-1].b;
     }
@@ -112,7 +112,7 @@ struct RecordedHits {
         slots.invalidate();
     }
     RecordedHits& operator+=(RecordedHits const& other) {
-        for (P<BID, Vec<HitRecord>> const& info : other.infos) {
+        for (P<BID, ThreadVec<HitRecord>> const& info : other.infos) {
             add_record(info.a, info.b);
         }
         return *this;
@@ -187,7 +187,7 @@ void updateTick() {
     }
     Vec<nbloon::Bloon> children = Vec<nbloon::Bloon>{ .arena = &frame_arena };
     children.reserve(128); // arbitrary
-    for (P<BID, Vec<HitRecord>> const& bhits : global_hits.infos) {
+    for (P<BID, ThreadVec<HitRecord>> const& bhits : global_hits.infos) {
         nbloon::Bloon* bloon = bloons->find(bhits.a);
         assert(bloon != nullptr);
         children.clear();
