@@ -31,11 +31,6 @@ namespace perftest {
 				towers->add(ntower::Tower::spawn(&tower_protos[op_minigun], pos, 0.0));
 			}
 			break;
-			/*
-			Pop counts for towers, from top, clockwise:
-			165846, 159249, 149303, 146457, 112950, 114710, 113753, 113585, 137547, 180638
-			Updates should be: 1060
-			*/
 		}
 		default: err("invalid world setup setting (for perftest): ", setting);
 		}
@@ -99,10 +94,18 @@ namespace perftest {
 
 /*
 Records (release):
+
 v1:
 Setting 0 (6 threads):
 Mean: ~3.5 ms/update
 Low:  ~2.4 ms/update
 High: ~8.5-10.0 ms/update
 1% high mean: ~7.5 ms/update
+
+v2 (current):
+Setting 0 (6 threads):
+Mean: ~3.7 ms/update
+Low:  ~2.5 ms/update
+High: ~9.5 ms/update
+1% high mean: ~7.6 ms/update
 */
