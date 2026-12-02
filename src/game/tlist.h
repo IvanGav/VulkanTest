@@ -22,6 +22,7 @@ struct TList {
 
 	// Returned pointers are valid **only** before queued commands are applied (end of each frame)
 	ntower::Tower* find(TID id) {
+		assert(id.gen != 0);
 		TID slot = slots[id.i];
 		if (slot.gen != id.gen) return nullptr; // the requested item does not exist
 		if (slot.i >= list.size) return nullptr;

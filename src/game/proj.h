@@ -111,6 +111,8 @@ struct Projectile {
     glm::vec2 pos;
     f32 dir;
 
+    PID id;
+
     static Projectile spawn(Proto* proto, Effect effect, glm::vec2 pos, f32 dir, TID tower_id) {
         return nproj::Projectile{
             .proto = proto,

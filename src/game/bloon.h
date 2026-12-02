@@ -13,6 +13,10 @@
 // Regrow, Fortified (2) - hard coded "effect" types - cannot be replicated with true effects - setting these on spawn will automatically set other important variables (regrow info, hp)
 // Glue (top, middle, bottom), Freeze, Stun (3-5)
 
+namespace logic {
+    void record_hit(BID target, TID source, i32 damage, bool can_overkill);
+}
+
 namespace nbloon {
 // bitmask for lead/purple/white/black/etc
 struct Type {
@@ -161,7 +165,7 @@ struct EffectProto {
 
     // TODO on bloon death callback?
 
-    bool is_anonymous() const { return name == nullptr; }
+    bool is_null() const { return name == nullptr; }
 };
 
 struct Effect {
@@ -269,9 +273,9 @@ struct Bloon {
     void effect_update() {
         for (i32 i = 0; i < i32(effects.size); i++) {
             if (effects[i].is_dot_ready()) {
-                u32 damage_dealt = min(hp, effects[i].proto->dot_damage); // TODO this does not overkill
-                //towers->find(effects[i].applicant)->pop_count += damage_dealt; // TODO towers is undefined...
-                hp -= damage_dealt;
+                //u32 damage_dealt = min(hp, effects[i].proto->dot_damage); // TODO this does not overkill
+                //hp -= damage_dealt;
+                logic::record_hit(id, effects[i].applicant, effects[i].proto->dot_damage, !get_type().has_any(BTYPE_BLIMP));
                 effects[i].refresh_dot();
             }
             if (effects[i].is_expired()) {
@@ -293,8 +297,7 @@ struct Bloon {
     }
 
     void apply_effect(EffectProto const* proto, TID applicant) {
-        assert(!proto->stat.is_unit());
-        assert(!proto->is_anonymous());
+        assert(!proto->is_null());
         for (Effect& e : effects) {
             if (e.proto->id == proto->id) {
                 if (e.proto->priority == proto->priority) { e.refresh(applicant); }

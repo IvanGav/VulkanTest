@@ -8,6 +8,8 @@
 #include <cstdarg>
 #include <cstdint>
 #include <cstring>
+#include <cstdlib>
+#include <string>
 #include <fstream>
 #include <iostream>
 #include <memory>
@@ -16,6 +18,8 @@
 #include <vector>
 #include <array>
 #include <numeric>
+#include <chrono>
+#include <mutex>
 
 using std::move;
 

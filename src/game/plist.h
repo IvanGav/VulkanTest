@@ -17,7 +17,7 @@ struct HitLedger {
     u32 free_list;
 
     static HitLedger create() {
-        return { .pool = {}, .free_list = U32_MAX };
+        return { .pool = { .arena = &global_arena }, .free_list = U32_MAX };
     }
 
     u32 allocate_chunk() {
@@ -73,97 +73,107 @@ struct HitLedger {
     }
 };
 
-//struct PList {
-//    HitLedger hits;
-//    Vec<nproj::Projectile> projs;
-//    Vec<nproj::PID> slots;
-//    u32 free_head; // U32_MAX means no free list
-//
-//    static PList create() {
-//        return PList{
-//            .projs = Vec<nproj::Projectile>::with_capacity(&global_arena, 10000),
-//            .slots = Vec<nproj::PID>::with_capacity(&global_arena, 10000),
-//            .free_head = U32_MAX
-//        };
-//    }
-//
-//    void clear() { projs.clear(); slots.clear(); free_head = U32_MAX; }
-//
-//    // Returned pointers are valid **only** before queued commands are applied (end of each frame)
-//    nproj::Projectile* find(nproj::PID pid) {
-//        nproj::PID slot = slots[pid.i];
-//        if (slot.gen != pid.gen) return nullptr; // the requested bloon does not exist
-//        return &projs[slot.i];
-//    }
-//    // Add a new bloon and return its assigned BID
-//    nproj::PID add(nproj::Projectile p) {
-//        if (free_head == U32_MAX) {
-//            nproj::PID pid = nproj::PID{ .i = slots.size, .gen = 1 };
-//            p.pid = pid;
-//            slots.push(pid);
-//            projs.push(p);
-//            return pid;
-//        }
-//        else {
-//            u32 free_slot = free_head;
-//            free_head = slots[free_head].i; // advance free list head
-//            slots[free_slot].i = projs.size; // we will push the new bloon to `bloons`
-//            nproj::PID pid = nproj::PID{ .i = free_slot, .gen = slots[free_slot].gen };
-//            p.pid = pid;
-//            projs.push(p);
-//            return pid;
-//        }
-//    }
-//    // Delete the specified proj and invalidate this PID. Return false if `pid` doesn't exist
-//    bool del(nproj::PID pid) {
-//        nproj::PID slot = slots[pid.i];
-//        if (slot.gen != pid.gen) return false; // outdated generation
-//        if (slot.i == projs.size - 1) {
-//            projs.pop();
-//        }
-//        else {
-//            projs.remove_swap(slot.i);
-//            nproj::PID update_pid = projs[slot.i].pid;
-//            slots[update_pid.i].i = slot.i; // update the slot to point to the new location of this proj
-//        }
-//        slots[pid.i].gen += 1; // invalidate old pid's to this proj
-//        // add to the free list
-//        slots[pid.i].i = free_head;
-//        free_head = pid.i;
-//        return true;
-//    }
-//
-//    /* STL Compatibility */
-//    nproj::Projectile* begin() { return projs.begin(); }
-//    nproj::Projectile* end() { return projs.end(); }
-//};
-
 struct PList {
     HitLedger hits;
     Vec<nproj::Projectile> list;
+    Vec<PID> slots;
+    u32 free_head; // U32_MAX means no free list
 
-    static PList create() { return PList{ .hits = HitLedger::create(), .list = Vec<nproj::Projectile>::with_capacity(&global_arena, 10000) }; }
+    static PList create() {
+        return PList{
+            .hits = HitLedger::create(),
+            .list = Vec<nproj::Projectile>::with_capacity(&global_arena, 10000),
+            .slots = Vec<PID>::with_capacity(&global_arena, 10000),
+            .free_head = U32_MAX
+        };
+    }
 
-    void clear() { hits.clear(); list.clear(); }
+    void clear() { hits.clear(); list.clear(); slots.clear(); free_head = U32_MAX; }
 
-    void add(nproj::Projectile p) {
+    // Returned pointers are valid **only** before queued commands are applied (end of each frame)
+    nproj::Projectile* find(PID pid) {
+        PID slot = slots[pid.i];
+        if (slot.gen != pid.gen) return nullptr; // the requested bloon does not exist
+        return &list[slot.i];
+    }
+    // Add a new bloon and return its assigned BID
+    PID add(nproj::Projectile p) {
         p.hit_bloons_i = U32_MAX;
-        list.push(p);
-	}
-    void del(u32 i) {
-        hits.free_chain(list[i].hit_bloons_i);
-        list.remove_swap(i);
-	}
-    void record_hit(u32 i, nbloon::BFT bft) {
-        list[i].hit_bloons_i = hits.record_hit(list[i].hit_bloons_i, bft);
+        if (free_head == U32_MAX) {
+            PID pid = PID{ .i = slots.size, .gen = 1 };
+            p.id = pid;
+            slots.push(pid);
+            list.push(p);
+            return pid;
+        } else {
+            u32 free_slot = free_head;
+            free_head = slots[free_head].i; // advance free list head
+            slots[free_slot].i = list.size; // we will push the new bloon to `bloons`
+            PID pid = PID{ .i = free_slot, .gen = slots[free_slot].gen };
+            p.id = pid;
+            list.push(p);
+            return pid;
+        }
     }
-    bool has_hit(u32 i, nbloon::BFT bft) {
-        return hits.has_hit(list[i].hit_bloons_i, bft);
+    // Delete the specified proj and invalidate this PID. Return false if `pid` doesn't exist
+    bool del(PID pid) {
+        hits.free_chain(find(pid)->hit_bloons_i);
+        PID slot = slots[pid.i];
+        if (slot.gen != pid.gen) return false; // outdated generation
+        if (slot.i == list.size - 1) {
+            list.pop();
+        }
+        else {
+            list.remove_swap(slot.i);
+            PID update_pid = list[slot.i].id;
+            slots[update_pid.i].i = slot.i; // update the slot to point to the new location of this proj
+        }
+        slots[pid.i].gen += 1; // invalidate old pid's to this proj
+        // add to the free list
+        slots[pid.i].i = free_head;
+        free_head = pid.i;
+        return true;
     }
-    
-	/* STL Compatibility */
+
+    void record_hit(PID id, nbloon::BFT bft) {
+        nproj::Projectile* p = find(id);
+        p->hit_bloons_i = hits.record_hit(p->hit_bloons_i, bft);
+    }
+    bool has_hit(PID id, nbloon::BFT bft) {
+        return hits.has_hit(find(id)->hit_bloons_i, bft);
+    }
+
+    /* STL Compatibility */
     nproj::Projectile* begin() { return list.begin(); }
     nproj::Projectile* end() { return list.end(); }
 };
+
+//struct PList {
+//    HitLedger hits;
+//    Vec<nproj::Projectile> list;
+//
+//    static PList create() { return PList{ .hits = HitLedger::create(), .list = Vec<nproj::Projectile>::with_capacity(&global_arena, 10000) }; }
+//
+//    void clear() { hits.clear(); list.clear(); }
+//
+//    void add(nproj::Projectile p) {
+//        p.hit_bloons_i = U32_MAX;
+//        list.push(p);
+//	}
+//    void del(u32 i) {
+//        hits.free_chain(list[i].hit_bloons_i);
+//        list.remove_swap(i);
+//	}
+//    void record_hit(u32 i, nbloon::BFT bft) {
+//        list[i].hit_bloons_i = hits.record_hit(list[i].hit_bloons_i, bft);
+//    }
+//    bool has_hit(u32 i, nbloon::BFT bft) {
+//        return hits.has_hit(list[i].hit_bloons_i, bft);
+//    }
+//    
+//	/* STL Compatibility */
+//    nproj::Projectile* begin() { return list.begin(); }
+//    nproj::Projectile* end() { return list.end(); }
+//};
 
 }

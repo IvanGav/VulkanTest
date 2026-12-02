@@ -22,7 +22,7 @@ namespace mem {
         return (T*) ::realloc((void*) ptr, sizeof(T) * new_size);
     };
 
-    // Allocate array of `size` elements of type `T`
+    // Allocate a single element of type `T` and return a pointer to it
     template <typename T>
     T* make(T e) {
         T* ptr = mem::alloc<T>(1);
@@ -58,9 +58,9 @@ namespace mem {
     template <typename T>
     void swap_arrays(T* l1, T* l2, usize size) {
         T* temp = mem::alloc<T>(size);
-        mem::copy(&temp, l1, size);
-        mem::copy(l1, l2, size);
-        mem::copy(l2, &temp, size);
+        mem::copy(l1, &temp, size);
+        mem::copy(l2, l1, size);
+        mem::copy(&temp, l2, size);
         mem::free(temp);
     }
 
@@ -79,9 +79,9 @@ namespace mem {
         u8* cur;
         u8* end_ptr;
 
-        ~Arena() {
-            mem::free(data);
-        }
+        //~Arena() {
+        //    mem::free(data);
+        //}
         
         void reset() {
             cur = data;
@@ -123,6 +123,10 @@ namespace mem {
             if(((u8*) ptr + sizeof(T)*last_size) == cur) {
                 // no new allocations were made
                 cur += (new_size - last_size) * sizeof(T);
+                if (cur > end_ptr) {
+                    std::cout << "Arena memory overflow during realloc" << std::endl;
+                    panic;
+                }
                 return ptr;
             }
             // reallocate and copy memory

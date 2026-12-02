@@ -94,13 +94,10 @@ struct Vec {
     }
 
     void push_slice(Slice<T> s) {
-        todo;
-        if(next_power_of_two(this->size + s.size) < this->capacity)
-            this->reserve(next_power_of_two(this->size + s.size));
-        
-        for(u32 i = 0; i < s.size; i++) {
-            this->push(s[i]);
-        }
+        if(this->capacity < next_power_of_two(this->size + s.size))
+            this->reserve(u32(next_power_of_two(this->size + s.size)));
+        mem::copy<T>(s.data, data + size, s.size);
+        size += s.size;
     }
 
     /* Access Member Functions */
