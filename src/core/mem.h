@@ -78,10 +78,6 @@ namespace mem {
         u8* data;
         u8* cur;
         u8* end_ptr;
-
-        //~Arena() {
-        //    mem::free(data);
-        //}
         
         void reset() {
             cur = data;

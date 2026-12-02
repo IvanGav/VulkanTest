@@ -102,10 +102,18 @@ Low:  ~2.4 ms/update
 High: ~8.5-10.0 ms/update
 1% high mean: ~7.5 ms/update
 
-v2 (current):
+v2:
 Setting 0 (6 threads):
 Mean: ~3.7 ms/update
 Low:  ~2.5 ms/update
 High: ~9.5 ms/update
 1% high mean: ~7.6 ms/update
+
+v3 (current; though v2 might be better if I work on non-locking allocations per thread):
+Setting 0 (6 threads):
+Mean: ~3.6 ms/update
+Low:  ~2.3 ms/update
+High: ~9.2 ms/update
+1% high mean: ~7.1 ms/update
+
 */

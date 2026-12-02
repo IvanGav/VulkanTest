@@ -22,7 +22,7 @@ struct ThreadVec {
 
     void reserve(u32 capacity, std::mutex& arena_mutex) {
         mem::Arena* arena = this->arena;
-        if(arena == nullptr) arena = &global_arena;
+        if (arena == nullptr) { arena = &global_arena; }
         {
             std::scoped_lock lk(arena_mutex);
             data = arena->realloc(data, this->capacity, capacity);

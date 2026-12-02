@@ -56,9 +56,9 @@ struct HitLedger {
     }
 
     // return true if has hit `bft` (or any parent) before
-    bool has_hit(u32 i, nbloon::BFT bft) {
+    bool has_hit(u32 i, nbloon::BFT bft) const {
         while (i != U32_MAX) {
-            HitChunk& chunk = pool[i];
+            HitChunk const& chunk = pool[i];
             for (u8 iter = 0; iter < chunk.count; iter++) {
                 if (bft.same_subtree_as(chunk.hit_bloons[iter])) { return true; }
             }

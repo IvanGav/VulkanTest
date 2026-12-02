@@ -54,6 +54,12 @@ struct Slice {
     T* end() {
         return data + size;
     }
+    T const* begin() const {
+        return data;
+    }
+    T const* end() const {
+        return data + size;
+    }
     //u64 hash() {
     //    u64 acc_hash = 0;
     //    for(u32 i = 0; i < size; i++) {
