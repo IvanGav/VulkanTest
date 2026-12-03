@@ -141,6 +141,9 @@ void createUI() {
         ImGui::Checkbox("Spawn Bloons Window", &showBloonSpawnWindow);
         ImGui::Checkbox("Bloon Info Window", &showBloonInfoWindow);
 
+        ImGui::Text("HP:    %i", hp);
+        //ImGui::Text("Money: %i", i32(money));
+        ImGui::Text("Money: %.1f", money);
         ImGui::Text("FPS: %.1f (%.3f ms/frame)", data::fps, 1000.0f / data::fps);
         ImGui::Text("UPS: %.1f (%.3f ms/update)", data::ups, 1000.0f / data::ups);
 

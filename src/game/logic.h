@@ -204,11 +204,10 @@ namespace logic {
                     if (children[i].is_dead()) {
                         for (u32 j = 0; j < children[i].num_children(); j++) {
                             children.push(children[i].get_child(j, true, is_parent));
-                            //children.push(children[i].get_child(j, true, true));
                             nbloon::Bloon const& child = children.back();
-                            //damage_dealt += child.proto->hp - max(child.hp, 0); // TODO if fortified, `child.proto->hp` is inaccurate
-                            damage_dealt += child.get_max_hp() - max(child.hp, 0); // TODO if fortified, `child.proto->hp` is inaccurate
+                            damage_dealt += child.get_max_hp() - max(child.hp, 0);
                         }
+                        money += children[i].get_money();
                         children.remove_swap(i);
                         is_parent = false; // there are children in the `children` list instead of the original `bloon`
                     } else {
@@ -219,7 +218,9 @@ namespace logic {
                 ntower::Tower* t = towers->find(hit.tower);
                 if (t != nullptr) { t->pop_count += damage_dealt; }
             }
-            if (children.size == 1 && children[0].id == bloon->id) {
+            //if (false) {
+            //if (children.size == 1) {
+            if (is_parent) {
                 // has not been killed; replace with new state
                 *bloon = children[0];
             } else {

@@ -53,6 +53,7 @@ struct Proto {
     Type inherit_types; // types to be gained only if parent has them
 
     u32 fortified_hp_mult; // regrettably, fortified has to be hard coded for now
+    u32 money;
 
     visual::Static sprite;
 };
@@ -234,7 +235,8 @@ struct Bloon {
             .dir = blm::dir(path->nodes[1] - path->nodes[0]),
             .movement = nmove::MoveAlongRoad { .waypoint = path->nodes[1], .target_node = 1, .road_pos = 0.0, .speed = proto->speed, .path = path },
             .proto = proto,
-            .effects = { .arena = &round_arena } // bloons cannot survive past the end of round
+            .effects = { .arena = &round_arena }, // bloons cannot survive past the end of round
+            .cumulative_stat_effect_cache = EffectStat::unit(),
         };
         b.hp = i32(b.get_max_hp()); // will include fortified bonus when `b` has fortified type
         if (apply_type.has_any(BTYPE_REGROW)) { todo; }
@@ -260,7 +262,8 @@ struct Bloon {
             .dir = dir,
             .movement = movement,
             .proto = child_proto,
-            .effects = child_effects
+            .effects = child_effects,
+            .cumulative_stat_effect_cache = EffectStat::unit(),
         };
         child.hp = i32(child.get_max_hp()); // will include fortified bonus when `b` has fortified type
         if (add_own_hp) { child.hp += hp; }
@@ -302,6 +305,9 @@ struct Bloon {
     }
     u32 get_max_hp() const {
         return get_type().has_any(BTYPE_FORTIFIED) ? (proto->hp * proto->fortified_hp_mult) : proto->hp;
+    }
+    f32 get_money() const {
+        return proto->money * cumulative_stat_effect_cache.money_mult;
     }
 
     void apply_effect(EffectProto const* proto, TID applicant) {

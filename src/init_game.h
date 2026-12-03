@@ -188,6 +188,7 @@ void init_bloon_protos() {
         .max_hitbox_dist = 0.5f,
         .inherit_types = BTYPE_CAMO | BTYPE_REGROW,
         .fortified_hp_mult = 1,
+        .money = 1,
         .sprite = {.mesh = meshes.quad, .texture = textures.red, .scale = 1.0f, .effect_textures = bloon_effect_textures },
         });
     nbloon::Proto* red = &bloon_protos.back();
@@ -202,6 +203,7 @@ void init_bloon_protos() {
         .max_hitbox_dist = 0.5f,
         .inherit_types = BTYPE_CAMO | BTYPE_REGROW,
         .fortified_hp_mult = 1,
+        .money = 1,
         .sprite = {.mesh = meshes.quad, .texture = textures.blue, .scale = 1.0f, .effect_textures = bloon_effect_textures },
         });
     nbloon::Proto* blue = &bloon_protos.back();
@@ -216,6 +218,7 @@ void init_bloon_protos() {
         .max_hitbox_dist = 0.5f,
         .inherit_types = BTYPE_CAMO | BTYPE_REGROW,
         .fortified_hp_mult = 1,
+        .money = 1,
         .sprite = {.mesh = meshes.quad, .texture = textures.green, .scale = 1.0f, .effect_textures = bloon_effect_textures },
         });
     nbloon::Proto* green = &bloon_protos.back();
@@ -230,6 +233,7 @@ void init_bloon_protos() {
         .max_hitbox_dist = 0.5f,
         .inherit_types = BTYPE_CAMO | BTYPE_REGROW,
         .fortified_hp_mult = 1,
+        .money = 1,
         .sprite = {.mesh = meshes.quad, .texture = textures.yellow, .scale = 1.0f, .effect_textures = bloon_effect_textures },
         });
     nbloon::Proto* yellow = &bloon_protos.back();
@@ -244,6 +248,7 @@ void init_bloon_protos() {
         .max_hitbox_dist = 0.5f,
         .inherit_types = BTYPE_CAMO | BTYPE_REGROW,
         .fortified_hp_mult = 1,
+        .money = 1,
         .sprite = {.mesh = meshes.quad, .texture = textures.pink, .scale = 1.0f, .effect_textures = bloon_effect_textures },
         });
     nbloon::Proto* pink = &bloon_protos.back();
@@ -258,6 +263,7 @@ void init_bloon_protos() {
         .max_hitbox_dist = 0.5f,
         .inherit_types = BTYPE_CAMO | BTYPE_REGROW,
         .fortified_hp_mult = 1,
+        .money = 1,
         .sprite = {.mesh = meshes.quad, .texture = textures.black, .scale = 0.75f, .effect_textures = bloon_effect_textures },
         });
     nbloon::Proto* black = &bloon_protos.back();
@@ -272,6 +278,7 @@ void init_bloon_protos() {
         .max_hitbox_dist = 0.5f,
         .inherit_types = BTYPE_CAMO | BTYPE_REGROW,
         .fortified_hp_mult = 1,
+        .money = 1,
         .sprite = {.mesh = meshes.quad, .texture = textures.white, .scale = 0.75f, .effect_textures = bloon_effect_textures },
         });
     nbloon::Proto* white = &bloon_protos.back();
@@ -286,6 +293,7 @@ void init_bloon_protos() {
         .max_hitbox_dist = 0.5f,
         .inherit_types = BTYPE_CAMO | BTYPE_REGROW,
         .fortified_hp_mult = 1,
+        .money = 1,
         .sprite = {.mesh = meshes.quad, .texture = textures.urple, .scale = 1.0f, .effect_textures = bloon_effect_textures },
         });
 
@@ -299,6 +307,7 @@ void init_bloon_protos() {
         .max_hitbox_dist = 0.5f,
         .inherit_types = BTYPE_CAMO | BTYPE_REGROW,
         .fortified_hp_mult = 1,
+        .money = 1,
         .sprite = {.mesh = meshes.quad, .texture = textures.zebra, .scale = 1.0f, .effect_textures = bloon_effect_textures },
         });
     nbloon::Proto* zebra = &bloon_protos.back();
@@ -313,6 +322,7 @@ void init_bloon_protos() {
         .max_hitbox_dist = 0.5f,
         .inherit_types = BTYPE_CAMO | BTYPE_REGROW,
         .fortified_hp_mult = 1,
+        .money = 1,
         .sprite = {.mesh = meshes.quad, .texture = textures.rainbow, .scale = 1.0f, .effect_textures = bloon_effect_textures },
         });
     nbloon::Proto* rainbow = &bloon_protos.back();
@@ -327,6 +337,7 @@ void init_bloon_protos() {
         .max_hitbox_dist = 0.5f,
         .inherit_types = BTYPE_FORTIFIED | BTYPE_CAMO | BTYPE_REGROW,
         .fortified_hp_mult = 2,
+        .money = 1,
         .sprite = {.mesh = meshes.quad, .texture = textures.ceramic, .scale = 1.0f, .effect_textures = bloon_effect_textures },
         });
     nbloon::Proto* ceramic = &bloon_protos.back();
@@ -341,6 +352,7 @@ void init_bloon_protos() {
         .max_hitbox_dist = 0.5f,
         .inherit_types = BTYPE_FORTIFIED | BTYPE_CAMO | BTYPE_REGROW,
         .fortified_hp_mult = 4,
+        .money = 1,
         .sprite = {.mesh = meshes.quad, .texture = textures.lead, .scale = 1.0f, .effect_textures = bloon_effect_textures },
         });
 
@@ -354,6 +366,7 @@ void init_bloon_protos() {
         .max_hitbox_dist = 1.0f,
         .inherit_types = BTYPE_FORTIFIED,
         .fortified_hp_mult = 2,
+        .money = 1,
         .sprite = {.mesh = meshes.moab, .texture = textures.moab, .scale = 1.0f, .effect_textures = moab_effect_textures },
         });
     nbloon::Proto* moab = &bloon_protos.back();
@@ -368,6 +381,7 @@ void init_bloon_protos() {
         .max_hitbox_dist = 1.5f,
         .inherit_types = BTYPE_FORTIFIED,
         .fortified_hp_mult = 2,
+        .money = 1,
         .sprite = {.mesh = meshes.moab, .texture = textures.bfb, .scale = 1.5f, .effect_textures = moab_effect_textures },
         });
     nbloon::Proto* bfb = &bloon_protos.back();
@@ -382,6 +396,7 @@ void init_bloon_protos() {
         .max_hitbox_dist = 2.0f,
         .inherit_types = BTYPE_FORTIFIED,
         .fortified_hp_mult = 2,
+        .money = 1,
         .sprite = {.mesh = meshes.moab, .texture = textures.zomg, .scale = 2.0f, .effect_textures = moab_effect_textures },
         });
     nbloon::Proto* zomg = &bloon_protos.back();
@@ -396,6 +411,7 @@ void init_bloon_protos() {
         .max_hitbox_dist = 1.2f,
         .inherit_types = BTYPE_FORTIFIED,
         .fortified_hp_mult = 2,
+        .money = 1,
         .sprite = {.mesh = meshes.moab, .texture = textures.ddt, .scale = 1.2f, .effect_textures = moab_effect_textures },
         });
     nbloon::Proto* ddt = &bloon_protos.back();
@@ -410,6 +426,7 @@ void init_bloon_protos() {
         .hitbox = hitbox::HB::make_circle(2.5f), // TODO made up: scale factor for BAD relative to MOAB
         .max_hitbox_dist = 2.5f,
         .fortified_hp_mult = 2,
+        .money = 1000,
         .sprite = {.mesh = meshes.moab, .texture = textures.bad, .scale = 2.5f, .effect_textures = moab_effect_textures },
         });
 }
@@ -551,6 +568,8 @@ void initTestPrototypes() {
     bloons = global_arena.push(blist::BList::create());
     projs = global_arena.push(plist::PList::create());
     towers = global_arena.push(tlist::TList::create());
+    hp = 0;
+    money = 0;
 }
 
 /* dart monke */
