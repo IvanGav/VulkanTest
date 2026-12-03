@@ -348,14 +348,12 @@ Possible Weekly Plan:
 	- ~~Bloon effects properly downpropagate when bloon is overkilled~~
 	- ~~DOT can overkill~~ (this actually took so long because of the main logic function rewrite)
 	- ~~DOT pop attribution (ensure works if implemented already)~~ (automatically included with the rewrite above)
+	- ~~Money on pop~~
+		- integrate with regrow ~~and money up effects~~
 	- ~~Fortified~~
 	- Regrow
-	- Sprites requested from bloon (eg different base sprite on regrow)
-		- Kind of already the case actually, but make better
 	- Meshes requested from bloon (eg effects can add custom meshes)
 		- Bloon damage stages included here
-	- Bloon effects testing
-	- Money on pop and bonus money income (integrate with regrow and money up effects)
 2. Week 2
 	- Tower abilities
 	- Tower effects

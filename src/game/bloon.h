@@ -36,8 +36,11 @@ const Type BTYPE_BLIMP = { 1 << 0 };
 const Type BTYPE_BOSS = { 1 << 1 };
 const Type BTYPE_REGROW = { 1 << 2 };
 const Type BTYPE_FORTIFIED = { 1 << 3 };
+const Type BTYPE_CAMO = { 1 << 4 };
 
 const f32 STEPS_CHILD_MOVE = 0.5f;
+const u32 REGROW_TICKS = 60 * 3;
+const u32 REGROW_INITIAL_ALLOWED_COUNT = 16;
 
 struct Proto {
     const char* name;
@@ -92,6 +95,7 @@ struct BFT {
             return child;
         }
         u8 add_layer = std::bit_width<u8>(child_count - 1);
+        assert(child.layer + add_layer < 32); // otherwise shl by too much; TODO improve
         child.tree |= ((u32) child_num) << child.layer;
         child.layer += add_layer;
         return child;
@@ -214,6 +218,20 @@ struct Effect {
     void refresh_dot() { assert(proto->dot_cooldown_ticks != U32_MAX); dot_activation_tick = data::update + proto->dot_cooldown_ticks; }
 };
 
+// this is an incredibly primitive and limited regrow system
+// it only safely and correctly allows:
+// - regrowing bloons that only spawn one kind (proto) of children
+// - regrowing bloons that are children to only one kind (proto) of bloon
+// which still makes it enough for base BTD6 gameplay, so I'm just going to do this for now
+// when I actually need a *proper* regrow system, I'll come back and rework it
+// TODO nevermind, say, black and white regrow; I need one lineage to regrow to black, another to white; purple is even more egregious
+struct RegrowStatus {
+    u32 regrows_left; // how many more layers are allowed to be regrown
+    u32 layers_left; // how many layers allowed to regrow above this one; ie define the "original regrow bloon" tier
+    u32 regrown_layers; // how many layers have been regrown over the "true" bloon
+    u32 regrow_on_tick;
+};
+
 // represents a Bloon entity
 struct Bloon {
     glm::vec2 pos;
@@ -226,6 +244,7 @@ struct Bloon {
     Proto* proto;
     TinyVec<Effect, 6> effects;
     EffectStat cumulative_stat_effect_cache;
+    RegrowStatus regrow_status;
 
     static Bloon spawn(Proto* proto, npath::Path* path, Type apply_type = {}) {
         Bloon b = Bloon {
@@ -237,9 +256,9 @@ struct Bloon {
             .proto = proto,
             .effects = { .arena = &round_arena }, // bloons cannot survive past the end of round
             .cumulative_stat_effect_cache = EffectStat::unit(),
+            .regrow_status = { .regrows_left = REGROW_INITIAL_ALLOWED_COUNT },
         };
         b.hp = i32(b.get_max_hp()); // will include fortified bonus when `b` has fortified type
-        if (apply_type.has_any(BTYPE_REGROW)) { todo; }
         return b;
     }
 
@@ -268,7 +287,37 @@ struct Bloon {
         child.hp = i32(child.get_max_hp()); // will include fortified bonus when `b` has fortified type
         if (add_own_hp) { child.hp += hp; }
         child.movement.speed = child_proto->speed;
+        // regrow stuff here
+        if (child.get_type().has_any(BTYPE_REGROW)) {
+            child.regrow_status = regrow_status;
+            child.regrow_status.layers_left += 1;
+            if (child.regrow_status.regrown_layers > 0) {
+                if (child_num == 0) {
+                    child.regrow_status.regrown_layers -= 1;
+                } else {
+                    child.regrow_status.regrown_layers = U32_MAX; // this is a fully artificial bloon; down to last layer it should not give money or pops
+                }
+            }
+            child.regrow_status.regrow_on_tick = data::update + REGROW_TICKS;
+        }
         return child;
+    }
+
+    // replace self with a bloon that would've regrown from self
+    void regrow() {
+        Proto* parent = find_parent_proto();
+        assert(get_type().has_any(BTYPE_REGROW));
+        assert(regrow_status.layers_left > 0);
+        assert(regrow_status.regrows_left > 0);
+        assert(parent != nullptr);
+        type = parent->type | (proto->inherit_types & type); // apply whatever type would've been passed down; not bulletproof, but should generally work
+        movement.speed = parent->speed;
+        proto = parent;
+        hp = i32(get_max_hp());
+        regrow_status.regrows_left -= 1;
+        regrow_status.layers_left -= 1;
+        regrow_status.regrown_layers += 1;
+        regrow_status.regrow_on_tick = data::update + REGROW_TICKS;
     }
 
     u32 num_children() const { return proto->children.size; }
@@ -279,6 +328,18 @@ struct Bloon {
     // TODO regress instead of progress
     void move_child(u32 child_num) {
         movement.move_helper(STEPS_CHILD_MOVE * child_num, pos, dir);
+    }
+    void update() {
+        regrow_update();
+        effect_update();
+    }
+    void regrow_update() {
+        if (get_type().has_any(BTYPE_REGROW) && regrow_status.regrow_on_tick == data::update && regrow_status.layers_left > 0) {
+            regrow();
+            if (regrow_status.regrows_left == 0) {
+                type = type - BTYPE_REGROW; // cannot regrow any more
+            }
+        }
     }
     void effect_update() {
         for (i32 i = 0; i < i32(effects.size); i++) {
@@ -324,6 +385,14 @@ struct Bloon {
 
     engine::TexList get_textures() const {
         engine::TexList btexlist = { .num = 1, .list = { this->proto->sprite.texture } };
+        if (get_type().has_any(BTYPE_CAMO)) {
+            btexlist.list[btexlist.num] = textures.effect.camo;
+            btexlist.num += 1;
+        }
+        if (get_type().has_any(BTYPE_REGROW)) {
+            btexlist.list[btexlist.num] = textures.effect.regrow;
+            btexlist.num += 1;
+        }
         if (get_type().has_any(BTYPE_FORTIFIED)) {
             btexlist.list[btexlist.num] = textures.effect.fortified;
             btexlist.num += 1;
@@ -337,6 +406,15 @@ struct Bloon {
     }
 
     auto operator<=>(const Bloon&) const = default;
+
+    Proto* find_parent_proto() const {
+        for (Proto& p : bloon_protos) {
+            for (Proto* cp : p.children) {
+                if (cp == proto) { return &p; }
+            }
+        }
+        return nullptr;
+    }
 };
 
 };
@@ -345,7 +423,7 @@ using nbloon::BTYPE_BLIMP;
 using nbloon::BTYPE_BOSS;
 using nbloon::BTYPE_FORTIFIED;
 using nbloon::BTYPE_REGROW;
-const nbloon::Type BTYPE_CAMO = { 1 << 4 };
+using nbloon::BTYPE_CAMO;
 const nbloon::Type BTYPE_LEAD = { 1 << 5 };
 const nbloon::Type BTYPE_CERAMIC = { 1 << 6 };
 const nbloon::Type BTYPE_FROZEN = { 1 << 7 };

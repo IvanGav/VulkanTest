@@ -94,11 +94,17 @@ void renderMonkeyWindow() {
 }
 
 bool makeFortified = false;
+bool makeCamo = false;
+bool makeRegrow = false;
 void renderBloonSpawnWindow(bool* show) {
     assert(*show == true);
     ImGui::Begin("Spawn Bloons", show);
+    ImGui::Checkbox("Camo", &makeCamo);
+    ImGui::Checkbox("Regrow", &makeRegrow);
     ImGui::Checkbox("Fortified", &makeFortified);
     nbloon::Type addType = {};
+    if (makeCamo) { addType = addType | BTYPE_CAMO; }
+    if (makeRegrow) { addType = addType | BTYPE_REGROW; }
     if (makeFortified) { addType = addType | BTYPE_FORTIFIED; }
     for (nbloon::Proto& proto : bloon_protos) {
         if (ImGui::Button(proto.name)) { bloons->add(nbloon::Bloon::spawn(&proto, &path, addType)); }
@@ -142,8 +148,7 @@ void createUI() {
         ImGui::Checkbox("Bloon Info Window", &showBloonInfoWindow);
 
         ImGui::Text("HP:    %i", hp);
-        //ImGui::Text("Money: %i", i32(money));
-        ImGui::Text("Money: %.1f", money);
+        ImGui::Text("Money: %i", i32(money));
         ImGui::Text("FPS: %.1f (%.3f ms/frame)", data::fps, 1000.0f / data::fps);
         ImGui::Text("UPS: %.1f (%.3f ms/update)", data::ups, 1000.0f / data::ups);
 

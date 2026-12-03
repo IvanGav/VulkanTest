@@ -42,6 +42,8 @@ struct {
         engine::TextureRef bloon_corrosive_glue;
         engine::TextureRef blimp_corrosive_glue;
         engine::TextureRef fortified;
+        engine::TextureRef camo;
+        engine::TextureRef regrow;
     } effect;
 } textures;
 

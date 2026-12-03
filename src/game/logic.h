@@ -135,11 +135,11 @@ namespace logic {
 
     void updateTick() {
         for (nbloon::Bloon& bloon : bloons->list) {
-            bloon.effect_update();
+            bloon.update();
             bloon.move();
         }
         for (nproj::Projectile& proj : projs->list) { proj.move(); }
-        for (ntower::Tower& tower : towers->list) { tower.tick(); }
+        for (ntower::Tower& tower : towers->list) { tower.update(); }
         for (nbloon::Bloon const& bloon : bloons->list) {
             if (bloon.is_exited()) {
                 todo; // need to decrement the `list` iterator
@@ -218,10 +218,8 @@ namespace logic {
                 ntower::Tower* t = towers->find(hit.tower);
                 if (t != nullptr) { t->pop_count += damage_dealt; }
             }
-            //if (false) {
-            //if (children.size == 1) {
             if (is_parent) {
-                // has not been killed; replace with new state
+                // has not been killed; replace with new state; since doing `bloons->add` would assing a new BID, avoid doing that
                 *bloon = children[0];
             } else {
                 // the bloon has been killed; remove it and add its children

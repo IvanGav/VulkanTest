@@ -79,6 +79,8 @@ void load_textures() {
     textures.effect.bloon_corrosive_glue = engine::loadTexture("asset/bloon/bloon_corrosive_glue.png");
     textures.effect.blimp_corrosive_glue = engine::loadTexture("asset/blimp/moab_corrosive_glue.png");
     textures.effect.fortified = engine::loadTexture("asset/bloon/fortified.png");
+    textures.effect.camo = engine::loadTexture("asset/bloon/camo.png");
+    textures.effect.regrow = engine::loadTexture("asset/bloon/regrow.png");
 }
 
 void load_meshes() {
@@ -178,6 +180,7 @@ void init_projectile_protos() {
 void init_bloon_protos() {
     Slice<engine::TextureRef> bloon_effect_textures = Vec<engine::TextureRef>::with(&global_arena, textures.effect.bloon_glue, textures.effect.bloon_corrosive_glue).full_slice();
     Slice<engine::TextureRef> moab_effect_textures = Vec<engine::TextureRef>::with(&global_arena, textures.effect.blimp_glue, textures.effect.blimp_corrosive_glue).full_slice();
+    bloon_protos.reserve(100); // because i need it to not reallocate because I'm taking references while also resizing you know, stuff
     bloon_protos.push(nbloon::Proto{
         .name = "red bloon",
         .hp = 1,
